@@ -20,20 +20,21 @@ Construir uma fatia demonstrável da Órbita para mostrar um Gateway de IA com g
 ## 3. Decisões confirmadas pelo candidato
 
 - Três repositórios: `orbita-gateway-api`, `orbita-assistant-web` e `orbita-product-docs`.
-- Documentação em português brasileiro; código em inglês.
+- Documentação, commits e pull requests em português brasileiro; código em inglês.
 - Office e Dev começam no mesmo projeto frontend.
-- A autenticação será integrada ao backend do Gateway para evitar dependência de serviço externo.
+- A autenticação fica dentro do backend do Gateway ([ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md)).
 - O MVA deve priorizar login por senha, sessão e validação de acesso. Login social e MFA ficam para o roadmap.
 - Claude Code será usado pelo candidato para alterar o código. O uso de IA será registrado de forma factual.
 - Mudanças de backend/frontend que alterem comportamento ou decisões exigem atualização correspondente neste repositório.
 - Fluxo de trabalho Git com `main` e `develop` protegidas por PR quando a plataforma permitir. Hooks locais servem de salvaguarda, sem garantia contra bypass.
 - No MVA, cada usuário pertence a um único tenant. Usuários, equipes, orçamentos e auditoria são isolados por tenant. Essa é uma escolha de escopo simples coerente com o requisito de dois tenants, e não uma regra explicitamente detalhada no enunciado.
-- No Gateway, cada `Client` representa um tenant. A equipe é escolhida entre as memberships do usuário; a API valida a associação e deriva o tenant do contexto autenticado.
+- No Gateway, o tenant é o modelo `Tenant`, e cada usuário tem um único `tenantId`. As equipes (`Team`, `TeamMember`) pertencem ao tenant. A equipe é escolhida entre as do usuário; a API valida a participação e deriva o tenant do contexto autenticado.
+- Sessão: login por senha (Argon2id), refresh token com rotação e detecção de reuso, logout e logout-all, JWT de acesso validado localmente com consulta à sessão a cada pedido, rate limit de login e `GET /auth/me` nativo com o nome do usuário. Contrato esperado pelo BFF: `docs/API-CONTRACT.md` do `orbita-assistant-web`.
 - O roteamento usa dois tipos explícitos de tarefa: simples para o modelo econômico e avançada para o modelo avançado. Office usa a rota simples e Dev a avançada; a API valida o tipo.
 - Os custos simulados são valores inteiros em centavos. O aviso ocorre em 80% do limite mensal por equipe; pedidos que ultrapassariam 100% são bloqueados. Sem orçamento, a chamada é bloqueada.
 - A API reserva o custo estimado atomicamente antes do adapter. Em timeout do adapter simulado, a reserva é liberada sem custo. Provider real com cobrança incerta está fora do MVA e exige política de reconciliação própria.
 - O período mensal usa UTC.
-- A auditoria guarda tenant, equipe, usuário, instante UTC, modelo, custo e resultado/status, sem prompt nem resposta. A consulta é limitada ao tenant e a perfis administrativos autorizados.
+- A auditoria guarda tenant, equipe, usuário, instante UTC, modelo, custo e resultado/status, sem prompt nem resposta. A consulta é limitada ao tenant e a usuários com `role` `TENANT_ADMIN`; `MEMBER` não a lê.
 - A máscara de CPF/e-mail será incluída se couber sem comprometer os requisitos obrigatórios. Ela será comprovada observando o payload entregue ao adapter, com dados sintéticos e limitações documentadas.
 - Evals iniciais terão quatro casos sintéticos (dois Office e dois Dev), com rubrica para correção, utilidade e invenção de fatos. Resultados simulados serão identificados como tais.
 
@@ -41,7 +42,7 @@ Construir uma fatia demonstrável da Órbita para mostrar um Gateway de IA com g
 
 ### Incluído
 
-- API modular única para autenticação, Gateway, autorização, equipes/orçamentos, auditoria e adapters de modelos.
+- API modular única para autenticação (módulo próprio), Gateway, autorização, equipes/orçamentos, auditoria e adapters de modelos.
 - Persistência relacional e dois tenants com dados sintéticos.
 - Dois adapters simulados com custos fixos configuráveis e resultados determinísticos para demo.
 - Regra simples que usa classe/tipo de tarefa ou indicador de complexidade validado na API para decidir entre modelo econômico e avançado.
@@ -55,6 +56,7 @@ Construir uma fatia demonstrável da Órbita para mostrar um Gateway de IA com g
 ### Fora do MVA
 
 - Login social, MFA, múltiplos provedores de identidade, gestão completa de identidade e administração avançada.
+- API key por tenant, papéis e permissões configuráveis, retenção de dados de dispositivo e painel de administração de identidade.
 - Chamadas reais a provedores pagos, salvo decisão explícita e configuração segura posterior.
 - Agentes autônomos complexos, orquestração distribuída, filas, microserviços, Kubernetes e alta disponibilidade multi-região.
 - Prompts e respostas persistidos por padrão.
@@ -63,7 +65,7 @@ Construir uma fatia demonstrável da Órbita para mostrar um Gateway de IA com g
 
 Monólito modular no backend existente, em Express/TypeScript/Prisma/PostgreSQL conforme o template. Módulos de domínio devem manter limites claros. O frontend React com BFF comunica-se com a API pelo mesmo fluxo de origem e guarda credenciais de sessão em cookies HttpOnly conforme o template.
 
-O Gateway recebe uma identidade autenticada e contexto de membership, valida a equipe no tenant autorizado, aplica política de dados, roteia, reserva/contabiliza orçamento, chama o adapter fora da transação de banco e registra auditoria. A chamada externa não deve ocorrer com lock/transação de orçamento mantida aberta.
+O Gateway recebe uma identidade autenticada (sessão validada no próprio Gateway), valida a equipe no tenant autorizado, aplica política de dados, roteia, reserva/contabiliza orçamento, chama o adapter fora da transação de banco e registra auditoria. A chamada externa não deve ocorrer com lock/transação de orçamento mantida aberta.
 
 O desenho exato da reserva e reconciliação de custo depende da política para timeout e cobrança incerta, ainda aberta. Não alegar garantia de exactly-once junto a provider externo.
 
@@ -80,10 +82,10 @@ O desenho exato da reserva e reconciliação de custo depende da política para 
 ## 7. Questões em aberto
 
 1. Quais valores de custo simulados serão usados por modelo? Definir valores concretos junto às fixtures antes dos testes.
-2. Quais roles/permissões existentes serão mapeados para consulta administrativa da auditoria?
+2. ~~Quais roles/permissões serão mapeados para a consulta administrativa da auditoria?~~ Resolvida no [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md): campo `role` com `MEMBER` e `TENANT_ADMIN`.
 3. A máscara CPF/e-mail será implementada dentro do prazo, sem comprometer Gateway, arquitetura e protótipos?
 4. O candidato informou que dispõe de quatro dias. O enunciado oficial prevê uma semana. Planejar conservadoramente para quatro dias e confirmar com recrutamento se necessário.
 
 ## 8. Critério de validação da especificação
 
-As decisões de escopo e política acima foram aprovadas pelo candidato. Antes de implementar, resta transformar valores de fixtures e permissões em contratos concretos e verificar o modelo de dados do template. Alterações posteriores à especificação devem ser registradas com motivo e impacto. Ver [ADR-0001](decisoes/ADR-0001-politicas-do-mva.md).
+As decisões de escopo e política acima foram aprovadas pelo candidato. Antes de implementar, resta transformar valores de fixtures em contratos concretos e verificar o modelo de dados do template. O modelo de identidade foi revisado no [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md). Alterações posteriores à especificação devem ser registradas com motivo e impacto. Ver [ADR-0001](decisoes/ADR-0001-politicas-do-mva.md).

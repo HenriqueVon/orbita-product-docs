@@ -5,6 +5,7 @@ Os itens abaixo são critérios propostos a partir do enunciado. Resultados fica
 | ID | Requisito | Classe | Verificação planejada | Evidência a registrar |
 |---|---|---|---|---|
 | G-01 | Dois tenants com dados isolados | Obrigatório | Teste de acesso cruzado a equipe, orçamento e auditoria | Saída do teste de integração com PostgreSQL |
+| G-06 | Autenticação e sessão no Gateway (login, refresh com rotação e reuso, logout, logout-all, `/auth/me`, leitura da auditoria só por `TENANT_ADMIN`) | Obrigatório | Testes do contrato de sessão do BFF e de autorização por `role` | Saída dos testes de integração com PostgreSQL |
 | G-02 | Seleção entre dois modelos | Obrigatório | Casos determinísticos que exercitam as duas rotas | Teste unitário e resposta da demo indicando modelo |
 | G-03 | Orçamento mensal por equipe, aviso e bloqueio | Obrigatório | Casos abaixo, no limiar, acima e disputa concorrente | Teste transacional no banco real e registros de consumo |
 | G-04 | Auditoria de usuário, instante, modelo e custo | Obrigatório | Verificar persistência e autorização de leitura | Teste de integração e amostra sanitizada |

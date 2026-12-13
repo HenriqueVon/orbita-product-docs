@@ -6,11 +6,12 @@ Este índice separa acordos explícitos de propostas ainda sujeitas a validaçã
 
 - Três repositórios: backend, frontend e documentação central.
 - Um frontend React para Office e Dev no início.
-- Backend integra autenticação para o MVA; login por senha/sessão/validação. Login social e MFA ficam para roadmap.
-- Documentação em português brasileiro e código em inglês.
+- Backend integra autenticação para o MVA; login por senha/sessão/validação. Login social e MFA ficam para roadmap. Detalhado no [ADR-0002](ADR-0002-autenticacao-no-gateway.md): a autenticação fica dentro do Gateway.
+- Documentação, commits e pull requests em português brasileiro e código em inglês.
 - Mudanças relevantes no backend/frontend devem atualizar este repositório no mesmo trabalho.
 - Fluxo de mudanças com branches de trabalho e PRs para `develop`/`main`; hooks locais como proteção auxiliar.
-- No MVA, tenant representa uma empresa cliente. Cada usuário pertence a um único tenant, que possui suas equipes, orçamentos e auditoria isolados. O enunciado exige dois tenants com isolamento, enquanto a cardinalidade usuário-tenant é uma simplificação adotada para a entrega.
+- No MVA, tenant representa uma empresa cliente, modelada como `Tenant` no Gateway. Cada usuário pertence a um único tenant, que possui suas equipes, orçamentos e auditoria isolados. O enunciado exige dois tenants com isolamento, enquanto a cardinalidade usuário-tenant é uma simplificação adotada para a entrega.
+- Leitura da auditoria restrita a usuários com `role` `TENANT_ADMIN`, apenas do próprio tenant ([ADR-0002](ADR-0002-autenticacao-no-gateway.md)).
 
 ## Propostas a validar
 
@@ -22,6 +23,7 @@ Este índice separa acordos explícitos de propostas ainda sujeitas a validaçã
 
 ## ADRs
 
-- [ADR-0001 — Políticas funcionais do MVA](ADR-0001-politicas-do-mva.md)
+- [ADR-0001 — Políticas funcionais do MVA](ADR-0001-politicas-do-mva.md) (itens 1 e 2 revisados pelo ADR-0002)
+- [ADR-0002 — Autenticação dentro do Gateway](ADR-0002-autenticacao-no-gateway.md)
 
 Ao validar cada proposta, criar ADR numerado com contexto, decisão, consequências e estado. Enquanto isso, a SDD marca explicitamente suas hipóteses.

@@ -1,10 +1,33 @@
 # Registro de uso de IA
 
-Este registro distingue atividades efetivamente ocorridas de planos. Atualizar durante o trabalho e documentar correções com causa e evidência. Não inventar sugestões rejeitadas ou testes.
+Registro geral, por fase e decisão, não por interação. Contém apenas o que de fato ocorreu; a evidência está nos commits e nos pull requests dos três repositórios. Atualizado nos marcos do trabalho.
 
-| Data | Ferramenta/modelo | Tarefa | Contribuição | Decisão humana ou correção | Evidência |
-|---|---|---|---|---|---|
-| 13/12/2026 | ChatGPT/Codex, modelo não registrado na conversa exportada | Interpretação do desafio e planejamento | Sugestões de escopo, arquitetura, fluxo e riscos; nenhum código/teste produzido naquela conversa | Candidato validou organização em três repositórios, idioma e escopo inicial de autenticação | Conversa exportada e decisões registradas neste repositório |
-| A registrar | Claude Code | Alterações nos templates e repositórios | O candidato informou que usaria Claude Code; detalhes de sugestões, arquivos e revisões devem ser preenchidos a partir dos commits reais | A preencher pelo candidato | Commits/PRs e revisão dos diffs |
+## Ferramentas e papel de cada uma
 
-O registro será atualizado quando houver contribuições concretas. Incluir agente/modelo somente quando conhecido. Identificar revisões independentes e correções de conteúdo gerado com evidência correspondente.
+| Ferramenta | Papel |
+|---|---|
+| ChatGPT/Codex (modelo não registrado na conversa exportada) | Interpretação do desafio e planejamento: escopo, arquitetura, fluxos e riscos. Não produziu código nem testes. |
+| Claude Code (Opus 5.5 e Sonnet 5.5) | Alterações nos repositórios sob supervisão do candidato: hooks de Git, tradução da documentação, revisão do desafio contra as especificações e atualização das decisões. Implementação do Gateway e dos protótipos, a registrar quando ocorrer. |
+
+## Onde a IA ajudou
+
+| Fase | Contribuição | Decisão humana |
+|---|---|---|
+| Planejamento (13/12/2026) | Propostas de escopo, arquitetura, fluxos e riscos (ChatGPT/Codex) | O candidato definiu três repositórios, o idioma e o escopo inicial de autenticação |
+| Organização dos repositórios | Hooks versionados que bloqueiam commit e push diretos em `main` e `develop`; documentação traduzida para português; regras de operação do Claude Code | O candidato escolheu a abordagem, autorizou cada branch e fez os merges |
+| Revisão do desafio contra as especificações | Cruzamento dos requisitos com os documentos, apontando lacunas e contradições | O candidato decidiu o que tratar e quais soluções adotar |
+| Autenticação no Gateway | Atualização do SDD, da arquitetura e do ADR-0002 | O candidato decidiu levar a autenticação para dentro do Gateway e usar um `role` simples |
+
+## O que precisou ser corrigido
+
+1. **Autenticação "inexistente".** A revisão do Claude Code concluiu que o Gateway não tinha autenticação e que seria preciso construí-la do zero, o que o plano de quatro dias não previa. O candidato corrigiu a premissa: já havia uma implementação em projeto anterior dele, reaproveitável. O plano e a arquitetura foram atualizados.
+2. **Tenant como `Client`.** A especificação inicial, nascida do planejamento com o ChatGPT, tratava cada `Client` do modelo de autenticação como um tenant. Ao conferir o código existente, viu-se que `Client` era um aplicativo, não uma empresa cliente. O tenant passou a ser um modelo próprio ([ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md)).
+
+Outros achados da revisão (roteamento, evals e contradições entre documentos) ainda estão em tratamento e entram aqui quando corrigidos.
+
+## Responsabilidade humana e limites
+
+- Decisões de escopo, arquitetura e políticas foram tomadas pelo candidato e registradas em ADRs.
+- Commit, push e merge são feitos pelo candidato.
+- Reaproveitamento de código, não é uso de IA: a autenticação do Gateway reaproveita padrões e partes de código de um projeto anterior do próprio candidato, adaptados ao modelo de tenant, equipe e `role` desta solução.
+- Nenhum resultado de teste ou eval é declarado sem evidência executada. Respostas de modelos simuladas são identificadas como tais.

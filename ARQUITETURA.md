@@ -9,7 +9,7 @@ flowchart LR
   U[Usuários] --> W[Órbita Web<br/>Office e Dev]
   W --> BFF[BFF<br/>sessão e proxy]
   BFF --> API[Gateway API<br/>Express modular]
-  API --> AUTH[Autenticação e autorização]
+  API --> AUTH[Autenticação e autorização<br/>sessão, tenant, equipe, role]
   API --> POL[Políticas<br/>tenant, equipe, orçamento]
   API --> ROUTE[Roteamento e proteção de dados]
   ROUTE --> AD[Adapter modelo econômico]
@@ -23,9 +23,9 @@ O Office e o Dev compartilham identidade, Gateway, políticas, persistência, ob
 
 ## Fluxo de uma solicitação
 
-1. O usuário autentica-se. A API valida senha, sessão e membership para o cliente da aplicação.
+1. O usuário autentica-se. A API valida senha e cria a sessão; a cada pedido seguinte valida o token de acesso, a sessão ativa e o usuário ativo.
 2. O BFF envia a solicitação autenticada à API.
-3. A API deriva usuário e tenant do contexto autenticado, valida a membership da equipe e ignora identificadores de tenant não autorizados fornecidos pelo cliente.
+3. A API deriva usuário e tenant do contexto autenticado (`User.tenantId`), valida que a equipe escolhida pertence ao tenant e ao usuário e ignora identificadores de tenant fornecidos pelo cliente.
 4. O serviço de política verifica orçamento e calcula uma estimativa/reserva de custo de forma atômica.
 5. O roteador escolhe um adapter segundo regra determinística.
 6. A camada de privacidade mascara CPF/e-mail conforme a política aprovada.
@@ -39,7 +39,7 @@ O Office e o Dev compartilham identidade, Gateway, políticas, persistência, ob
 - **PostgreSQL e Prisma:** simplificam integridade relacional e oferecem transações/locks para orçamento. A prova de concorrência precisa usar banco real.
 - **Modelos simulados:** tornam custo e resultado repetíveis e eliminam dependência externa na apresentação. Não provam qualidade de provider real, latência ou preço de mercado.
 - **BFF:** mantém tokens fora do JavaScript e aproveita a estrutura existente. Acrescenta processo e configuração local.
-- **Autenticação integrada:** evita indisponibilidade de um serviço externo no MVA, mas reúne mais responsabilidade no backend do Gateway. Login social e MFA ficam fora da primeira fatia.
+- **Autenticação integrada ao Gateway** ([ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md)): um serviço e um banco só, sem chamada de rede por pedido, mas a identidade fica acoplada ao Gateway. Sinais para extraí-la como serviço: um segundo consumidor, SSO corporativo exigido por cliente ou necessidade de disponibilidade independente. Login social e MFA ficam fora da primeira fatia.
 
 ## Evolução de 1 para 20 clientes
 

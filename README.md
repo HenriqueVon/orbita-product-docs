@@ -27,7 +27,17 @@ Os documentos iniciais são uma proposta de especificação e precisam ser valid
 
 ## Convenções e atualização obrigatória
 
-A documentação é escrita em português brasileiro. Código, identificadores e comentários no código permanecem em inglês. Toda mudança no backend ou frontend que altere comportamento, contrato, arquitetura, segurança, operação ou decisões do produto deve atualizar os documentos correspondentes neste repositório no mesmo trabalho. A revisão da mudança deve incluir os links para os documentos atualizados ou justificar por que nenhum documento precisou mudar.
+A documentação, as mensagens de commit e os pull requests são escritos em português brasileiro, com o prefixo do conventional commits e os termos técnicos em inglês. Código, identificadores e comentários no código permanecem em inglês. Toda mudança no backend ou frontend que altere comportamento, contrato, arquitetura, segurança, operação ou decisões do produto deve atualizar os documentos correspondentes neste repositório no mesmo trabalho. A revisão da mudança deve incluir os links para os documentos atualizados ou justificar por que nenhum documento precisou mudar.
+
+| Mudança no código | Documento a atualizar |
+|---|---|
+| Regra de produto, escopo ou requisito | [SDD](SDD.md) e [Matriz](MATRIZ-REQUISITOS.md) |
+| Arquitetura, módulos, fluxo de requisição | [Arquitetura](ARQUITETURA.md) |
+| Decisão nova ou revisada | um ADR em [decisões](decisoes/README.md) |
+| Fluxos de Office e Dev | [Fluxos](FLUXOS.md) |
+| Roteamento e qualidade das respostas | [Evals](EVALS.md) |
+| Comandos de execução e demonstração | [Demo](DEMO.md) |
+| Prazo, ordem e cortes | [Plano de quatro dias](PLANO-4-DIAS.md) e [Roadmap](ROADMAP.md) |
 
 ## Executar a solução
 
