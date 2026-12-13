@@ -1,0 +1,50 @@
+# Arquitetura da Órbita
+
+**Estado: desenho inicial proposto.** Deve ser ajustado para refletir o código real depois que a SDD for validada e a implementação avançar.
+
+## Contexto e componentes
+
+```mermaid
+flowchart LR
+  U[Usuários] --> W[Órbita Web<br/>Office e Dev]
+  W --> BFF[BFF<br/>sessão e proxy]
+  BFF --> API[Gateway API<br/>Express modular]
+  API --> AUTH[Autenticação e autorização]
+  API --> POL[Políticas<br/>tenant, equipe, orçamento]
+  API --> ROUTE[Roteamento e proteção de dados]
+  ROUTE --> AD[Adapter modelo econômico]
+  ROUTE --> AV[Adapter modelo avançado]
+  API --> DB[(PostgreSQL<br/>identidade, políticas, consumo, auditoria)]
+  API --> OBS[Logs e métricas]
+  API --> EVAL[Evals offline]
+```
+
+O Office e o Dev compartilham identidade, Gateway, políticas, persistência, observabilidade e critérios de avaliação. Cada fluxo mantém sua interface e instruções próprias. O BFF protege os tokens da aplicação no navegador e encaminha as chamadas ao backend conforme as regras do template web.
+
+## Fluxo de uma solicitação
+
+1. O usuário autentica-se. A API valida senha, sessão e membership para o cliente da aplicação.
+2. O BFF envia a solicitação autenticada à API.
+3. A API deriva usuário e tenant do contexto autenticado, valida a membership da equipe e ignora identificadores de tenant não autorizados fornecidos pelo cliente.
+4. O serviço de política verifica orçamento e calcula uma estimativa/reserva de custo de forma atômica.
+5. O roteador escolhe um adapter segundo regra determinística.
+6. A camada de privacidade mascara CPF/e-mail conforme a política aprovada.
+7. A chamada ao modelo acontece sem transação/lock aberto.
+8. O resultado e o custo final são conciliados segundo uma política explicitada. A auditoria registra identidade, instante, modelo e custo, sem guardar conteúdo sensível por padrão.
+9. A API retorna ao BFF o resultado e metadados úteis à interface, sem expor segredos do provider.
+
+## Limites e trade-offs
+
+- **Monólito modular:** reduz infraestrutura e acelera demonstração para equipe pequena. A separação interna por módulo permite evolução. Separar serviços só quando escala, isolamento operacional, ciclo de release ou ownership justificar o custo.
+- **PostgreSQL e Prisma:** simplificam integridade relacional e oferecem transações/locks para orçamento. A prova de concorrência precisa usar banco real.
+- **Modelos simulados:** tornam custo e resultado repetíveis e eliminam dependência externa na apresentação. Não provam qualidade de provider real, latência ou preço de mercado.
+- **BFF:** mantém tokens fora do JavaScript e aproveita a estrutura existente. Acrescenta processo e configuração local.
+- **Autenticação integrada:** evita indisponibilidade de um serviço externo no MVA, mas reúne mais responsabilidade no backend do Gateway. Login social e MFA ficam fora da primeira fatia.
+
+## Evolução de 1 para 20 clientes
+
+Não é uma meta automática de migração tecnológica. Medir adoção, custo, latência, falhas de isolamento e carga operacional. Com clientes reais, avaliar limites por tenant, cotas e rate limits, métricas por cliente, gestão/rotação de chaves, retenção e exportação de auditoria, filas para workloads assíncronos e isolamento de dados mais forte. Separar serviços quando houver evidência de escalabilidade independente, exigência contratual/regulatória ou necessidade de disponibilidade distinta.
+
+## Diagramas complementares
+
+O fluxo de produto está em [FLUXOS.md](FLUXOS.md). O detalhamento do orçamento concorrente e do tratamento de timeout depende da validação das decisões abertas na [SDD](SDD.md).
