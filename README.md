@@ -1,13 +1,13 @@
 # orbita-product-docs
 
-Product documentation for Órbita.
+Documentação de produto do Órbita.
 
 ## Git hooks
 
-Versioned hooks in `.githooks/` block direct commits to `main` and `develop`, and pushes that update or delete them. This repository has no `npm install`, so enable them once per clone:
+Hooks versionados em `.githooks/` bloqueiam commits diretos em `main` e `develop`, e pushes que atualizam ou apagam essas branches. Este repositório não tem `npm install`, então ative os hooks uma vez por clone:
 
 ```bash
 git config core.hooksPath .githooks
 ```
 
-They are a local guard rail: `--no-verify` skips them. Branch protection on the remote is the real barrier.
+Eles são uma proteção local: `--no-verify` os ignora. A proteção de branch no remoto é a barreira de verdade.
