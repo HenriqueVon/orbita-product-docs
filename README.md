@@ -27,7 +27,7 @@ Os documentos iniciais são uma proposta de especificação e precisam ser valid
 
 ## Convenções e atualização obrigatória
 
-A documentação é escrita em português brasileiro. Código, identificadores e comentários no código permanecem em inglês. Toda mudança no backend ou frontend que altere comportamento, contrato, arquitetura, segurança, operação ou decisões do produto deve atualizar os documentos correspondentes neste repositório no mesmo trabalho. A revisão da mudança deve incluir os links para os documentos atualizados ou justificar por que nenhum documento precisou mudar.
+A documentação, as mensagens de commit e os pull requests são escritos em português brasileiro, com o prefixo do conventional commits e os termos técnicos em inglês. Código, identificadores e comentários no código permanecem em inglês. Toda mudança no backend ou frontend que altere comportamento, contrato, arquitetura, segurança, operação ou decisões do produto deve atualizar os documentos correspondentes neste repositório no mesmo trabalho. A revisão da mudança deve incluir os links para os documentos atualizados ou justificar por que nenhum documento precisou mudar.
 
 | Mudança no código | Documento a atualizar |
 |---|---|

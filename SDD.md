@@ -20,7 +20,7 @@ Construir uma fatia demonstrável da Órbita para mostrar um Gateway de IA com g
 ## 3. Decisões confirmadas pelo candidato
 
 - Três repositórios: `orbita-gateway-api`, `orbita-assistant-web` e `orbita-product-docs`.
-- Documentação em português brasileiro; código em inglês.
+- Documentação, commits e pull requests em português brasileiro; código em inglês.
 - Office e Dev começam no mesmo projeto frontend.
 - A autenticação fica dentro do backend do Gateway ([ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md)).
 - O MVA deve priorizar login por senha, sessão e validação de acesso. Login social e MFA ficam para o roadmap.

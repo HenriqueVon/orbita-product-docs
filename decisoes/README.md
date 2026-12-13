@@ -7,7 +7,7 @@ Este índice separa acordos explícitos de propostas ainda sujeitas a validaçã
 - Três repositórios: backend, frontend e documentação central.
 - Um frontend React para Office e Dev no início.
 - Backend integra autenticação para o MVA; login por senha/sessão/validação. Login social e MFA ficam para roadmap. Detalhado no [ADR-0002](ADR-0002-autenticacao-no-gateway.md): a autenticação fica dentro do Gateway.
-- Documentação em português brasileiro e código em inglês.
+- Documentação, commits e pull requests em português brasileiro e código em inglês.
 - Mudanças relevantes no backend/frontend devem atualizar este repositório no mesmo trabalho.
 - Fluxo de mudanças com branches de trabalho e PRs para `develop`/`main`; hooks locais como proteção auxiliar.
 - No MVA, tenant representa uma empresa cliente, modelada como `Tenant` no Gateway. Cada usuário pertence a um único tenant, que possui suas equipes, orçamentos e auditoria isolados. O enunciado exige dois tenants com isolamento, enquanto a cardinalidade usuário-tenant é uma simplificação adotada para a entrega.
