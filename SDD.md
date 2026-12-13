@@ -1,0 +1,89 @@
+# Especificação de design de software (SDD)
+
+**Estado: proposta inicial para validação.** O enunciado oficial é a fonte dos requisitos. As decisões técnicas abaixo são propostas, exceto quando identificadas como acordadas.
+
+## 1. Objetivo
+
+Construir uma fatia demonstrável da Órbita para mostrar um Gateway de IA com governança básica para dois tenants, mais um fluxo de usuário do Office e um do Dev. O sistema deve tornar visíveis a autorização, a escolha de modelo, o controle de orçamento e a auditoria.
+
+## 2. Requisitos do desafio
+
+1. Receber pedidos de usuários de dois tenants e isolar os dados de cada tenant.
+2. Selecionar um entre dois modelos segundo uma regra simples e reproduzível. Modelos simulados são permitidos.
+3. Aplicar orçamento mensal por equipe, com aviso e bloqueio.
+4. Registrar usuário, instante, modelo e custo de cada pedido.
+5. Como requisito desejável, mascarar CPF e e-mail antes de enviar dados ao modelo.
+6. Prototipar um fluxo Office e um fluxo Dev sobre o mesmo Gateway, cada um com diagrama, protótipo funcional mínimo e justificativa de uma linha.
+7. Entregar arquitetura compartilhada/específica, decisões e trade-offs, evolução de 1 para 20 clientes e roadmap de 12 meses.
+8. Entregar testes automatizados, evals pequenos, registro de uso de IA e instruções de execução.
+
+## 3. Decisões confirmadas pelo candidato
+
+- Três repositórios: `orbita-gateway-api`, `orbita-assistant-web` e `orbita-product-docs`.
+- Documentação em português brasileiro; código em inglês.
+- Office e Dev começam no mesmo projeto frontend.
+- A autenticação será integrada ao backend do Gateway para evitar dependência de serviço externo.
+- O MVA deve priorizar login por senha, sessão e validação de acesso. Login social e MFA ficam para o roadmap.
+- Claude Code será usado pelo candidato para alterar o código. O uso de IA será registrado de forma factual.
+- Mudanças de backend/frontend que alterem comportamento ou decisões exigem atualização correspondente neste repositório.
+- Fluxo de trabalho Git com `main` e `develop` protegidas por PR quando a plataforma permitir. Hooks locais servem de salvaguarda, sem garantia contra bypass.
+- No MVA, cada usuário pertence a um único tenant. Usuários, equipes, orçamentos e auditoria são isolados por tenant. Essa é uma escolha de escopo simples coerente com o requisito de dois tenants, e não uma regra explicitamente detalhada no enunciado.
+- No Gateway, cada `Client` representa um tenant. A equipe é escolhida entre as memberships do usuário; a API valida a associação e deriva o tenant do contexto autenticado.
+- O roteamento usa dois tipos explícitos de tarefa: simples para o modelo econômico e avançada para o modelo avançado. Office usa a rota simples e Dev a avançada; a API valida o tipo.
+- Os custos simulados são valores inteiros em centavos. O aviso ocorre em 80% do limite mensal por equipe; pedidos que ultrapassariam 100% são bloqueados. Sem orçamento, a chamada é bloqueada.
+- A API reserva o custo estimado atomicamente antes do adapter. Em timeout do adapter simulado, a reserva é liberada sem custo. Provider real com cobrança incerta está fora do MVA e exige política de reconciliação própria.
+- O período mensal usa UTC.
+- A auditoria guarda tenant, equipe, usuário, instante UTC, modelo, custo e resultado/status, sem prompt nem resposta. A consulta é limitada ao tenant e a perfis administrativos autorizados.
+- A máscara de CPF/e-mail será incluída se couber sem comprometer os requisitos obrigatórios. Ela será comprovada observando o payload entregue ao adapter, com dados sintéticos e limitações documentadas.
+- Evals iniciais terão quatro casos sintéticos (dois Office e dois Dev), com rubrica para correção, utilidade e invenção de fatos. Resultados simulados serão identificados como tais.
+
+## 4. Proposta de escopo MVA
+
+### Incluído
+
+- API modular única para autenticação, Gateway, autorização, equipes/orçamentos, auditoria e adapters de modelos.
+- Persistência relacional e dois tenants com dados sintéticos.
+- Dois adapters simulados com custos fixos configuráveis e resultados determinísticos para demo.
+- Regra simples que usa classe/tipo de tarefa ou indicador de complexidade validado na API para decidir entre modelo econômico e avançado.
+- Contabilização mensal por equipe com bloqueio seguro diante de disputa simultânea.
+- Aviso ao atingir um limiar configurável.
+- Auditoria mínima sem armazenar prompt ou resposta por padrão.
+- Máscara de CPF/e-mail antes do adapter, se couber na fatia sem prejudicar os itens obrigatórios.
+- Interface única com fluxo Office de resumo e fluxo Dev de revisão de código, ambos chamando a mesma API.
+- Testes de autorização entre tenants, regra de roteamento, orçamento concorrente e auditoria; evals pequenos com conjunto e critérios explícitos.
+
+### Fora do MVA
+
+- Login social, MFA, múltiplos provedores de identidade, gestão completa de identidade e administração avançada.
+- Chamadas reais a provedores pagos, salvo decisão explícita e configuração segura posterior.
+- Agentes autônomos complexos, orquestração distribuída, filas, microserviços, Kubernetes e alta disponibilidade multi-região.
+- Prompts e respostas persistidos por padrão.
+
+## 5. Proposta de arquitetura
+
+Monólito modular no backend existente, em Express/TypeScript/Prisma/PostgreSQL conforme o template. Módulos de domínio devem manter limites claros. O frontend React com BFF comunica-se com a API pelo mesmo fluxo de origem e guarda credenciais de sessão em cookies HttpOnly conforme o template.
+
+O Gateway recebe uma identidade autenticada e contexto de membership, valida a equipe no tenant autorizado, aplica política de dados, roteia, reserva/contabiliza orçamento, chama o adapter fora da transação de banco e registra auditoria. A chamada externa não deve ocorrer com lock/transação de orçamento mantida aberta.
+
+O desenho exato da reserva e reconciliação de custo depende da política para timeout e cobrança incerta, ainda aberta. Não alegar garantia de exactly-once junto a provider externo.
+
+## 6. Requisitos não funcionais
+
+- Isolamento por tenant imposto no servidor e em consultas, nunca confiado a um `tenantId` livre enviado pelo cliente.
+- Operações financeiras de orçamento em menor unidade inteira, evitando erro de ponto flutuante.
+- Resposta de bloqueio e aviso previsíveis e documentadas.
+- Logs sem prompt, resposta, CPF, e-mail, credenciais, tokens ou código confidencial.
+- Testes de concorrência contra PostgreSQL real para provar comportamento transacional.
+- Execução local reproduzível com fixture de demonstração e sem credenciais reais no Git.
+- Erros externos e timeouts tratados de modo que não liberem saldo incerto sem regra explícita.
+
+## 7. Questões em aberto
+
+1. Quais valores de custo simulados serão usados por modelo? Definir valores concretos junto às fixtures antes dos testes.
+2. Quais roles/permissões existentes serão mapeados para consulta administrativa da auditoria?
+3. A máscara CPF/e-mail será implementada dentro do prazo, sem comprometer Gateway, arquitetura e protótipos?
+4. O candidato informou que dispõe de quatro dias. O enunciado oficial prevê uma semana. Planejar conservadoramente para quatro dias e confirmar com recrutamento se necessário.
+
+## 8. Critério de validação da especificação
+
+As decisões de escopo e política acima foram aprovadas pelo candidato. Antes de implementar, resta transformar valores de fixtures e permissões em contratos concretos e verificar o modelo de dados do template. Alterações posteriores à especificação devem ser registradas com motivo e impacto. Ver [ADR-0001](decisoes/ADR-0001-politicas-do-mva.md).
