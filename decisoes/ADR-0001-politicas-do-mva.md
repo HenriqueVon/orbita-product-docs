@@ -6,8 +6,8 @@
 
 ## Decisões
 
-1. Cada `Client` do modelo de autenticação representa um tenant no Gateway. Cada usuário pertence a um único tenant no MVA. O tenant possui seus próprios usuários, equipes, orçamentos e auditoria.
-2. A API autoriza a equipe a partir da identidade e membership autenticadas. A escolha enviada pela interface não substitui a validação no servidor.
+1. *(Revisado pelo [ADR-0002](ADR-0002-autenticacao-no-gateway.md): o tenant é um modelo próprio do Gateway.)* Cada `Tenant` representa uma empresa cliente. Cada usuário pertence a um único tenant no MVA. O tenant possui seus próprios usuários, equipes, orçamentos e auditoria.
+2. *(Revisado pelo [ADR-0002](ADR-0002-autenticacao-no-gateway.md): a participação do usuário na equipe é validada dentro do Gateway.)* A API autoriza a equipe a partir da identidade autenticada e da participação do usuário na equipe. A escolha enviada pela interface não substitui a validação no servidor.
 3. O roteamento é determinístico por tipo de tarefa: simples usa o modelo econômico, avançada usa o modelo avançado. Office usa o fluxo simples e Dev usa o avançado. A API valida o tipo permitido.
 4. Custos são simulados em centavos inteiros. O limite é mensal por equipe e calculado em UTC. O aviso ocorre em 80%. Solicitações acima do limite são bloqueadas. Ausência de orçamento também bloqueia.
 5. O custo estimado é reservado atomicamente antes de chamar o adapter. Para timeout de adapter simulado, a reserva é liberada sem custo. A incerteza de cobrança de providers reais fica fora do MVA e deverá receber política específica antes de integração real.
