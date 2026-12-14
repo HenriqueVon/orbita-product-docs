@@ -1,15 +1,78 @@
 # Preparação e roteiro da demonstração
 
-**Roteiro proposto para 20 minutos.** Comandos e evidências serão completados quando os projetos estiverem implementados.
+**Roteiro de 20 minutos.** Os comandos e as capturas abaixo foram gerados em 14/12/2026, seguindo exatamente este passo a passo sobre um banco recém-criado. Todos os dados são sintéticos.
 
 ## Preparação
 
-- Seguir as instruções dos README do backend e frontend.
-- Usar banco e fixtures descartáveis com tenants, equipes, usuários e orçamentos sintéticos.
-- Confirmar que nenhuma chamada depende de serviço pago ou internet ao vivo, salvo se explicitamente planejado.
-- Registrar comandos, portas e credenciais exclusivamente fictícias em documentação local apropriada.
-- Conferir que o teste concorrente foi executado no banco real configurado para teste.
-- Não usar dados pessoais ou código confidencial.
+Requisitos: Node, Docker e o Chrome. Nada depende de serviço pago nem de internet ao vivo: os dois modelos são simulados.
+
+### 1. Gateway (`orbita-gateway-api`)
+
+```bash
+npm ci
+cp .env.example .env
+```
+
+No `.env`, defina `API_KEY`, `JWT_SECRET` (32 caracteres ou mais) e `SEED_PASSWORD` (12 caracteres ou mais; é a senha dos quatro usuários da demonstração). Se a porta 3000 ou a 5432 estiverem ocupadas, defina `PORT` e `DB_PORT` com portas livres.
+
+```bash
+npm run prisma:generate
+docker compose up -d
+npx prisma migrate deploy
+npm run seed
+npm run dev
+```
+
+O `migrate deploy` aplica as migrations sem criar nenhuma nova, o que serve a um banco novo. A API escuta em `http://localhost:<PORT>/v1/api`.
+
+### 2. Web (`orbita-assistant-web`)
+
+```bash
+npm ci
+cp .dev.vars.example .dev.vars
+```
+
+No `.dev.vars`, defina `API_URL=http://127.0.0.1:<PORT>/v1/api` e a mesma `API_KEY` do `.env` do Gateway. Use `127.0.0.1`, e não `localhost`. A seção "Contra o Gateway local" do `docs/DEVELOPMENT.md` do `orbita-assistant-web` explica o porquê. Depois, em dois terminais:
+
+```bash
+npm run dev:functions
+npm run dev:web
+```
+
+Abra `http://localhost:5173`. As portas usadas são 3000 (ou a de `PORT`), 8788 e 5173. A interface abre em português, e o inglês fica no seletor.
+
+### Usuários e orçamentos da demonstração
+
+Todos entram com a senha definida em `SEED_PASSWORD`.
+
+| Usuário | Papel | Tenant | Equipes |
+|---|---|---|---|
+| `admin.alfa@example.com` | `TENANT_ADMIN` | Alfa Varejo | Atendimento, Engenharia |
+| `membro.alfa@example.com` | `MEMBER` | Alfa Varejo | Atendimento |
+| `admin.beta@example.com` | `TENANT_ADMIN` | Beta Seguros | Jurídico, Engenharia |
+| `membro.beta@example.com` | `MEMBER` | Beta Seguros | Engenharia |
+
+| Tenant | Equipe | Limite mensal |
+|---|---|---|
+| Alfa Varejo | Atendimento | R$ 5,00 |
+| Alfa Varejo | Engenharia | R$ 0,60 |
+| Beta Seguros | Engenharia | R$ 5,00 |
+| Beta Seguros | Jurídico | sem orçamento (os pedidos são recusados) |
+
+Os valores são simulados: `orbita-lite` custa 2 centavos mais 1 por 1.000 caracteres iniciados, e `orbita-pro` custa 10 mais 5 por 1.000.
+
+### Antes de cada demonstração: banco limpo
+
+**A demonstração não se repete no mesmo banco.** O orçamento do mês e a auditoria ficam gravados, a linha de auditoria não pode ser apagada (um trigger recusa) e rodar o seed de novo não zera o gasto. Depois de uma rodada, a equipe Engenharia do Alfa fica sem orçamento. Para recomeçar, apague o volume do banco e refaça os passos de banco do Gateway:
+
+```bash
+docker compose down -v
+docker compose up -d
+npx prisma migrate deploy
+npm run seed
+```
+
+O `down -v` apaga todos os bancos locais desse compose (desenvolvimento, shadow e teste).
 
 ## Roteiro
 
@@ -22,12 +85,68 @@
 | 16–19 | Arquitetura-alvo, evolução de 1 para 20 e roadmap |
 | 19–20 | Limitações, uso de IA e encerramento |
 
-## Evidências a mostrar
+## Passo a passo da demonstração (minutos 6 a 13)
 
-- Respostas dos dois fluxos e identificação dos adapters simulados.
-- Aviso e bloqueio de orçamento com valores de fixture.
-- Registro de auditoria com usuário, instante, modelo e custo, sem prompt sensível.
-- Acesso cruzado negado.
-- Resultado real do teste concorrente e do runner de eval, depois de executados.
+Siga na ordem. Os valores abaixo saem de um banco limpo.
+
+**1. Office: pedido curto.** Entre como `admin.alfa`, abra o Office, escolha a equipe Atendimento e "Resumir o texto", use "Exemplo curto" e Enviar. Esperado: Órbita Lite (econômico), complexidade 1, custo R$ 0,03, motivo "complexidade 1 < 3: modelo econômico", e o orçamento em R$ 0,03 de R$ 5,00. A resposta traz o selo "Simulado".
+
+**2. Office: pedido longo.** Use "Exemplo longo" e Enviar. Esperado: Órbita Pro (avançado), complexidade 3, custo R$ 0,25, motivo "complexidade 3 >= 3: modelo avançado", e o orçamento em R$ 0,28 de R$ 5,00.
+
+**3. Dev: aviso de 80%.** Abra o Dev e escolha a equipe Engenharia, de limite R$ 0,60. Envie "Exemplo longo" duas vezes (Órbita Pro, R$ 0,20 cada) e "Exemplo curto" três vezes (Órbita Lite, complexidade 2, R$ 0,03 cada). A partir do quinto pedido o orçamento mostra R$ 0,49 de R$ 0,60, a barra fica vermelha e aparece "Atenção: esta equipe já usou 80% ou mais do orçamento mensal."
+
+**4. Dev: bloqueio.** Envie "Exemplo longo" de novo. Seriam mais R$ 0,20, o que passaria do limite. Esperado: "O orçamento mensal desta equipe acabou. O pedido não foi feito e nada foi cobrado." (HTTP 429), com o orçamento ainda em R$ 0,49.
+
+**5. Membro e acesso cruzado.** Saia e entre como `membro.alfa`. O menu não tem "Auditoria", e a página `/audit` mostra "Acesso restrito". Em seguida, tente um pedido em uma equipe real de outro tenant: entre como `admin.beta`, abra o console do navegador e leia o `teamId` de uma equipe do Beta:
+
+```js
+await (await fetch('/api/ai/budgets', { headers: { 'X-Requested-With': 'orbita-assistant-web' } })).json();
+```
+
+Volte a entrar como `membro.alfa` e envie o pedido com esse id:
+
+```js
+const r = await fetch('/api/ai/requests', {
+  method: 'POST',
+  headers: { 'X-Requested-With': 'orbita-assistant-web', 'Content-Type': 'application/json' },
+  body: JSON.stringify({ teamId: '<TEAM_ID_DO_BETA>', taskType: 'classify', input: 'texto sintético' }),
+});
+[r.status, await r.json()];
+```
+
+Esperado: `404 NOT_FOUND`, sem resposta do modelo e sem custo. Uma equipe de outro tenant, uma em que o usuário não está e uma que não existe respondem igual.
+
+**6. Isolamento entre tenants.** Entre como `admin.beta` e abra a Auditoria. Esperado: "Nenhum pedido ainda", mesmo com o Alfa já tendo feito pedidos.
+
+**7. Auditoria do administrador.** Entre como `admin.alfa` e abra a Auditoria. Esperado: 9 linhas, da mais nova para a mais antiga: o "Acesso negado" do membro (equipe "Não é uma equipe do usuário", R$ 0,00), o "Bloqueado: orçamento" da Engenharia (R$ 0,00), cinco pedidos concluídos da Engenharia e dois do Atendimento. Há filtros por equipe e por status, e o conteúdo de um pedido nunca é guardado.
+
+## Evidências
+
+Capturas de tela em 1280×800, geradas com um Chrome automatizado (Playwright) seguindo o passo a passo acima, com o navegador em inglês para provar que a interface abre em português.
+
+| Passo | Captura |
+|---|---|
+| 1. Office, modelo econômico | ![Office com o modelo econômico](docs/demo/01-office-modelo-economico.png) |
+| 2. Office, modelo avançado | ![Office com o modelo avançado](docs/demo/02-office-modelo-avancado.png) |
+| 3. Dev, aviso de 80% | ![Dev com o aviso de 80%](docs/demo/03-dev-aviso-80.png) |
+| 4. Dev, bloqueio de orçamento | ![Dev com o pedido bloqueado](docs/demo/04-dev-bloqueio-orcamento.png) |
+| 5. Membro sem acesso à Auditoria | ![Auditoria restrita ao membro](docs/demo/07-auditoria-membro-restrito.png) |
+| 6. Auditoria do Beta, vazia | ![Auditoria vazia do outro tenant](docs/demo/06-auditoria-isolamento-beta.png) |
+| 7. Auditoria do administrador do Alfa | ![Auditoria do administrador do Alfa](docs/demo/05-auditoria-admin-alfa.png) |
+
+**Evidências automatizadas** (última execução, em 14/12/2026):
+
+- Gateway, `npm run test:integration`, com PostgreSQL real no banco `_test`: 7 arquivos e 106 testes passaram. Entre eles, `team-budget.concurrency.integration.spec.ts` prova que pedidos simultâneos nunca passam do limite, e `g1-gate.integration.spec.ts` percorre o fluxo inteiro com os dois tenants.
+- Gateway, `npm run test:run`: 24 arquivos e 176 testes.
+- Web, `npm run test:run`: 24 arquivos e 275 testes, incluindo os de contrato pelo BFF real contra a API falsa.
+
+## O que esta demonstração não cobre
+
+- **Modelos simulados:** nenhum provider real é chamado, e os custos são centavos fictícios.
+- **Máscara de CPF e e-mail** (S5): ainda não implementada.
+- **CLI do Dev** (S7): ainda não implementada. O Dev funciona só pela tela web.
+- **Evals determinísticos e seu runner:** ainda não existem, então o minuto 13–16 do roteiro mostra só os testes de isolamento e de orçamento.
+- **`npm run test:e2e` do web:** não foi executado.
+- **Largura de celular:** conferida só na Auditoria.
 
 Não relatar como concluída nenhuma evidência ainda não produzida.
