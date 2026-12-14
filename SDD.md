@@ -68,7 +68,7 @@ Monólito modular no backend existente, em Express/TypeScript/Prisma/PostgreSQL 
 
 O Gateway recebe uma identidade autenticada (sessão validada no próprio Gateway), valida a equipe no tenant autorizado, aplica política de dados, roteia, reserva/contabiliza orçamento, chama o adapter fora da transação de banco e registra auditoria. A chamada externa não deve ocorrer com lock/transação de orçamento mantida aberta.
 
-O desenho exato da reserva e reconciliação de custo depende da política para timeout e cobrança incerta, ainda aberta. Não alegar garantia de exactly-once junto a provider externo.
+A auditoria é uma linha por pedido, os recusados inclusive: o que chega ao modelo é gravado `PENDING` na mesma transação da reserva do orçamento e completado depois (ou devolvido, em falha), e um pedido para uma equipe de que o usuário não faz parte é gravado sem equipe, sem guardar o id enviado. A tabela só aceita inserção, garantida no banco, e a leitura é do `TENANT_ADMIN` do próprio tenant (decisão no ADR 0009 do `orbita-gateway-api`). A reserva é um UPDATE condicional por equipe e mês, que trava a linha e só soma o custo se o total couber no limite; pedidos simultâneos nunca passam do limite juntos (decisão e prova no ADR 0008 do `orbita-gateway-api`). Em timeout ou falha do adapter simulado, a reserva é devolvida. A reconciliação com um provider real, que pode cobrar por uma chamada sem resposta, continua fora do MVA. Não alegar garantia de exactly-once junto a provider externo.
 
 ## 6. Requisitos não funcionais
 
@@ -82,10 +82,10 @@ O desenho exato da reserva e reconciliação de custo depende da política para 
 
 ## 7. Questões em aberto
 
-1. Quais valores de custo simulados serão usados por modelo? Definir valores concretos junto às fixtures antes dos testes.
+1. ~~Quais valores de custo simulados serão usados por modelo?~~ Resolvida na S2, em centavos inteiros: `orbita-lite` custa 2 mais 1 por 1.000 caracteres iniciados da entrada, e `orbita-pro` custa 10 mais 5 por 1.000 caracteres iniciados. Os valores estão no `orbita-gateway-api` (`MODELS`) e no seu `docs/DOMAIN.md` §3.2.
 2. ~~Quais roles/permissões serão mapeados para a consulta administrativa da auditoria?~~ Resolvida no [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md): campo `role` com `MEMBER` e `TENANT_ADMIN`.
 3. A máscara CPF/e-mail será implementada dentro do prazo, sem comprometer Gateway, arquitetura e protótipos?
-4. Onde a CLI do Dev vive (pasta própria no `orbita-gateway-api`, por exemplo) e qual o limiar de complexidade do roteamento. Definir antes das fatias S2 e S7 do [plano](PLANO-4-DIAS.md).
+4. Onde a CLI do Dev vive (pasta própria no `orbita-gateway-api`, por exemplo). Definir antes da fatia S7 do [plano](PLANO-4-DIAS.md). O limiar de complexidade do roteamento foi resolvido na S2: a complexidade é a base do tipo de tarefa (`classify` 1, `summarize` 1, `draft` 2, `review-code` 3) mais 1 a cada 1.000 caracteres da entrada, no máximo 3; a partir de 3 (variável `ROUTING_COMPLEXITY_THRESHOLD`) o pedido vai para o modelo avançado.
 5. O candidato informou que dispõe de quatro dias. O enunciado oficial prevê uma semana. Planejar conservadoramente para quatro dias e confirmar com recrutamento se necessário.
 
 ## 8. Critério de validação da especificação

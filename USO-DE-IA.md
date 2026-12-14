@@ -7,7 +7,7 @@ Registro geral, por fase e decisão, não por interação. Contém apenas o que 
 | Ferramenta | Papel |
 |---|---|
 | ChatGPT/Codex (modelo não registrado na conversa exportada) | Interpretação do desafio e planejamento: escopo, arquitetura, fluxos e riscos. Não produziu código nem testes. |
-| Claude Code (Opus 5.5 e Sonnet 5.5) | Alterações nos repositórios sob supervisão do candidato: hooks de Git, tradução da documentação, revisão do desafio contra as especificações e atualização das decisões. Implementação do Gateway e dos protótipos, a registrar quando ocorrer. |
+| Claude Code (Opus 5.5 e Sonnet 5.5) | Alterações nos repositórios sob supervisão do candidato: hooks de Git, tradução da documentação, revisão do desafio contra as especificações e atualização das decisões. Implementação do Gateway, iniciada pelas fatias S0 e S1; protótipos a registrar quando ocorrerem. |
 
 ## Onde a IA ajudou
 
@@ -18,6 +18,7 @@ Registro geral, por fase e decisão, não por interação. Contém apenas o que 
 | Revisão do desafio contra as especificações | Cruzamento dos requisitos com os documentos, apontando lacunas e contradições | O candidato decidiu o que tratar e quais soluções adotar |
 | Autenticação no Gateway | Atualização do SDD, da arquitetura e do ADR-0002 | O candidato decidiu levar a autenticação para dentro do Gateway e usar um `role` simples |
 | Plano de implementação e roteamento | Atualização do plano, do SDD e da arquitetura, com fatias e gates e um ADR novo (ADR-0003) | O candidato decidiu o roteamento por pedido, o Dev com tela web e CLI, a estrutura por gates e um PR por gate |
+| Identidade no Gateway (S1) | Implementação do módulo de identidade e dos testes, a partir de código de autenticação de projeto anterior do candidato | O candidato decidiu o módulo único com o middleware exportado, as chaves estrangeiras compostas, o formato do `/auth/me` e o seed por variável de ambiente |
 
 ## O que precisou ser corrigido
 
