@@ -37,7 +37,7 @@ Construir uma fatia demonstrável da Órbita para mostrar um Gateway de IA com g
 - O período mensal usa UTC.
 - A auditoria guarda tenant, equipe, usuário, instante UTC, modelo, custo e resultado/status, sem prompt nem resposta. A consulta é limitada ao tenant e a usuários com `role` `TENANT_ADMIN`; `MEMBER` não a lê.
 - A máscara de CPF/e-mail será incluída se couber sem comprometer os requisitos obrigatórios. Ela será comprovada observando o payload entregue ao adapter, com dados sintéticos e limitações documentadas.
-- Evals iniciais terão quatro casos sintéticos (dois Office e dois Dev), com rubrica para correção, utilidade e invenção de fatos. Resultados simulados serão identificados como tais.
+- Os evals têm duas camadas, sobre adapters simulados. O roteamento tem 12 casos sintéticos com o modelo adequado rotulado, e foi executado: 9 concordam com o rótulo. A qualidade das respostas tem quatro casos sintéticos (dois Office e dois Dev, mais o PRIV-01, bloqueado pela máscara) e uma rubrica para correção, utilidade e invenção de fatos; nenhum recebeu nota, porque o adapter simulado não recebe o conteúdo do pedido. Resultados simulados são identificados como tais. Veja o [EVALS](EVALS.md).
 
 ## 4. Proposta de escopo MVA
 
@@ -101,7 +101,7 @@ As decisões de escopo e política acima foram aprovadas pelo candidato. Antes d
 | Autenticação | Não especificada | Dentro do Gateway, por senha e sessão; sem login social nem MFA | [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md) |
 | Roteamento | Regra simples, como custo contra complexidade | Por pedido, pelo tipo de tarefa e o tamanho da entrada | [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
 | Modelos | Podem ser simulados | Dois adapters simulados determinísticos; nenhum provider real | Seção 4 |
-| Evals | Conjunto pequeno que avalia a qualidade das respostas | Sobre adapters simulados: avaliam a lógica e a rubrica, não modelos reais | [EVALS](EVALS.md) |
+| Evals | Dois conjuntos pequenos: a decisão de roteamento, executada, e a qualidade das respostas, com rubrica e sem notas | Sobre adapters simulados: avaliam a regra e a rubrica, não modelos reais | [EVALS](EVALS.md) |
 | Dev | Interface simples ou linha de comando | Tela web e CLI condicionada ao tempo | [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
 | Máscara de CPF e e-mail | Desejável | Incluída apenas se couber sem comprometer os itens obrigatórios | Seção 3 |
 
