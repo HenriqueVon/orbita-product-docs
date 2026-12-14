@@ -81,7 +81,7 @@ O `down -v` apaga todos os bancos locais desse compose (desenvolvimento, shadow 
 | 0–2 | Problema, contexto do produto e objetivo do MVA |
 | 2–6 | Arquitetura, módulos compartilhados e trade-offs |
 | 6–13 | Demo Office e Dev pelo Gateway; roteamento, aviso/bloqueio, auditoria e tentativa de acesso cruzado |
-| 13–16 | Testes de isolamento/orçamento, máscara e limites dos evals |
+| 13–16 | Testes de isolamento/orçamento, resultado dos evals de roteamento (`npm run evals`) e os limites deles |
 | 16–19 | Arquitetura-alvo, evolução de 1 para 20 e roadmap |
 | 19–20 | Limitações, uso de IA e encerramento |
 
@@ -120,6 +120,16 @@ Esperado: `404 NOT_FOUND`, sem resposta do modelo e sem custo. Uma equipe de out
 
 **7. Auditoria do administrador.** Entre como `admin.alfa` e abra a Auditoria. Esperado: 9 linhas, da mais nova para a mais antiga: o "Acesso negado" do membro (equipe "Não é uma equipe do usuário", R$ 0,00), o "Bloqueado: orçamento" da Engenharia (R$ 0,00), cinco pedidos concluídos da Engenharia e dois do Atendimento. Há filtros por equipe e por status, e o conteúdo de um pedido nunca é guardado.
 
+## Evals (minutos 13 a 16)
+
+No `orbita-gateway-api`, sem banco e sem `.env`:
+
+```bash
+npm run evals
+```
+
+Esperado: uma linha `evals_done` com `routingAgreed` 9 de `routingTotal` 12 e `qualityGraded` 0 de `qualityTotal` 5, e o relatório em `evals/results/<data>-evals.md`. O resultado, as três divergências e o que o eval não mede estão no [EVALS.md](EVALS.md). O ponto a mostrar: o custo total sai igual com as decisões do roteador e com os rótulos, porque um superroteamento e dois subroteamentos se compensam, e por isso o relatório separa as duas parcelas.
+
 ## Evidências
 
 Capturas de tela em 1280×800, geradas com um Chrome automatizado (Playwright) seguindo o passo a passo acima, com o navegador em inglês para provar que a interface abre em português.
@@ -137,7 +147,8 @@ Capturas de tela em 1280×800, geradas com um Chrome automatizado (Playwright) s
 **Evidências automatizadas** (última execução, em 14/12/2026):
 
 - Gateway, `npm run test:integration`, com PostgreSQL real no banco `_test`: 7 arquivos e 106 testes passaram. Entre eles, `team-budget.concurrency.integration.spec.ts` prova que pedidos simultâneos nunca passam do limite, e `g1-gate.integration.spec.ts` percorre o fluxo inteiro com os dois tenants.
-- Gateway, `npm run test:run`: 24 arquivos e 176 testes.
+- Gateway, `npm run test:run`: 28 arquivos e 205 testes, com os 29 dos evals (a branch dos evals; sem eles, 24 arquivos e 176 testes).
+- Gateway, `npm run evals`: roteamento 9 de 12 concordam (75%), qualidade 0 de 5 avaliados, conforme o [EVALS.md](EVALS.md).
 - Web, `npm run test:run`: 24 arquivos e 275 testes, incluindo os de contrato pelo BFF real contra a API falsa.
 
 ## O que esta demonstração não cobre
@@ -145,7 +156,7 @@ Capturas de tela em 1280×800, geradas com um Chrome automatizado (Playwright) s
 - **Modelos simulados:** nenhum provider real é chamado, e os custos são centavos fictícios.
 - **Máscara de CPF e e-mail** (S5): ainda não implementada.
 - **CLI do Dev** (S7): ainda não implementada. O Dev funciona só pela tela web.
-- **Evals determinísticos e seu runner:** ainda não existem, então o minuto 13–16 do roteiro mostra só os testes de isolamento e de orçamento.
+- **Qualidade das respostas:** o eval de roteamento roda, mas o de qualidade não pontua nenhum caso, porque o adapter simulado não recebe o conteúdo do pedido. O PRIV-01 depende da S5.
 - **`npm run test:e2e` do web:** não foi executado.
 - **Largura de celular:** conferida só na Auditoria.
 

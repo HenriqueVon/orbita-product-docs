@@ -16,6 +16,6 @@ Os itens abaixo são critérios propostos a partir do enunciado. Resultados fica
 | A-02 | Evolução de 1 a 20 clientes com sinais | Obrigatório | Conferir sinais que condicionam mudanças | `ARQUITETURA.md` |
 | R-01 | Roadmap de 12 meses, escopo/exclusões/condições | Obrigatório | Revisão da sequência e critérios de mudança | `ROADMAP.md` |
 | Q-01 | Testes automatizados | Obrigatório | Executar comandos documentados | Relatórios reais de execução |
-| Q-02 | Evals de qualidade | Obrigatório | Rodar casos com rubrica além de status HTTP | `EVALS.md`, dataset e resultado real |
+| Q-02 | Evals de qualidade | Obrigatório | Rodar casos com rubrica além de status HTTP | [EVALS.md](EVALS.md), dataset e resultado real. Pronto para o roteamento: 12 casos com rótulos aprovados, 9 concordam (75%), executado em 14/12/2026 com `npm run evals`. A qualidade das respostas tem rubrica e runner com testes, mas nenhum caso recebeu nota, porque o adapter simulado não recebe o conteúdo do pedido. O PRIV-01 depende da S5 |
 | AI-01 | Registro do uso de IA e correções | Obrigatório | Conferir interações e correções realmente ocorridas | `USO-DE-IA.md` atualizado |
 | RUN-01 | Instruções para executar o projeto | Obrigatório | Pessoa independente segue o README do zero | Registro do ensaio, ambiente e problemas encontrados |

@@ -20,6 +20,7 @@ Registro geral, por fase e decisão, não por interação. Contém apenas o que 
 | Plano de implementação e roteamento | Atualização do plano, do SDD e da arquitetura, com fatias e gates e um ADR novo (ADR-0003) | O candidato decidiu o roteamento por pedido, o Dev com tela web e CLI, a estrutura por gates e um PR por gate |
 | Identidade no Gateway (S1) | Implementação do módulo de identidade e dos testes, a partir de código de autenticação de projeto anterior do candidato | O candidato decidiu o módulo único com o middleware exportado, as chaves estrangeiras compostas, o formato do `/auth/me` e o seed por variável de ambiente |
 | Telas de Office, Dev e Auditoria (S6) | Implementação das telas, do endpoint de saldos dos orçamentos e dos testes de componente e de contrato | O candidato decidiu a base de `review-code` em 2, as três telas, o saldo por um endpoint próprio e o português como idioma padrão |
+| Evals (S8) | Implementação do runner de roteamento, da rubrica de qualidade, do relatório e dos testes, e proposta dos 12 casos de roteamento com seus rótulos | O candidato aprovou os rótulos antes da execução e decidiu o desenho: duas camadas, runner no Gateway sem banco, e a qualidade das respostas registrada como não avaliável, em vez de pontuada com respostas escritas por nós |
 
 ## O que precisou ser corrigido
 
@@ -27,8 +28,9 @@ Registro geral, por fase e decisão, não por interação. Contém apenas o que 
 2. **Tenant como `Client`.** A especificação inicial, nascida do planejamento com o ChatGPT, tratava cada `Client` do modelo de autenticação como um tenant. Ao conferir o código existente, viu-se que `Client` era um aplicativo, não uma empresa cliente. O tenant passou a ser um modelo próprio ([ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md)).
 3. **Dev sempre no modelo avançado.** Os valores de complexidade que a IA propôs na S2 davam a `review-code` a base 3, igual ao limiar, então toda revisão de código iria ao modelo avançado e o Dev nunca mostraria a regra de custo contra complexidade. O problema só apareceu ao desenhar as telas da S6; o candidato aprovou baixar a base para 2, e o roteador passou a ter testes dos dois lados do limite.
 4. **Idioma padrão que não valia.** A IA declarou o `pt-BR` como idioma padrão da interface, mas a detecção dava prioridade ao idioma do navegador, e um navegador em inglês abria o app em inglês. Isso só apareceu na prova no navegador, e o candidato pediu a interface toda em português. O app passou a abrir sempre em português, com o inglês no seletor, e o Gateway passou a escrever o motivo do roteamento e a resposta simulada em português.
+5. **Custo total que escondia os erros.** A primeira versão do relatório do eval de roteamento mostrava só o custo total, R$ 1,36 com as decisões do roteador e R$ 1,36 com os rótulos, como se as decisões fossem iguais. Um caso superroteado e dois subroteados se compensavam. A IA separou no relatório as duas parcelas e acrescentou o aviso de que o custo não mede o risco de qualidade.
 
-O roteamento e o protótipo do Dev foram decididos no ADR-0003. Outros achados da revisão (evals, arquitetura da Órbita completa e contradições entre documentos) ainda estão em tratamento e entram aqui quando corrigidos.
+O roteamento e o protótipo do Dev foram decididos no ADR-0003. Outros achados da revisão (arquitetura da Órbita completa e contradições entre documentos) ainda estão em tratamento e entram aqui quando corrigidos.
 
 ## Responsabilidade humana e limites
 
