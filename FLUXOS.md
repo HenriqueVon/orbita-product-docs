@@ -17,7 +17,7 @@ flowchart TD
   G --> H[Usuário copia ou ajusta pedido]
 ```
 
-## Órbita Dev — revisar trecho de código
+## Órbita Dev — revisar trecho de código (tela web)
 
 **Justificativa:** revisão de código demonstra valor técnico direto e permite avaliar achados por correção, relevância e explicação acionável.
 
@@ -30,6 +30,20 @@ flowchart TD
   E --> F[Aplica orçamento e roteia]
   F --> G[Exibe achados, modelo e custo simulado]
   G --> H[Desenvolvedor avalia e copia observações]
+```
+
+### Órbita Dev na linha de comando (condicional)
+
+**Justificativa:** é a forma que o enunciado descreve ("integrado ao fluxo de código"): a revisão acontece onde o código já está, sem copiar e colar. Entra se sobrar tempo ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)); a tela web é o plano B.
+
+```mermaid
+flowchart TD
+  A[Desenvolvedor faz git add] --> B[Executa a CLI de revisão]
+  B --> C[CLI autentica no Gateway e escolhe a equipe]
+  C --> D[Envia o diff em stage]
+  D --> E[Gateway autentica, autoriza, roteia e aplica orçamento]
+  E --> F[CLI exibe achados, modelo e custo simulado]
+  F --> G[Desenvolvedor avalia e decide o que aplicar]
 ```
 
 ## Regras comuns de interface

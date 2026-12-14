@@ -30,7 +30,8 @@ Construir uma fatia demonstrável da Órbita para mostrar um Gateway de IA com g
 - No MVA, cada usuário pertence a um único tenant. Usuários, equipes, orçamentos e auditoria são isolados por tenant. Essa é uma escolha de escopo simples coerente com o requisito de dois tenants, e não uma regra explicitamente detalhada no enunciado.
 - No Gateway, o tenant é o modelo `Tenant`, e cada usuário tem um único `tenantId`. As equipes (`Team`, `TeamMember`) pertencem ao tenant. A equipe é escolhida entre as do usuário; a API valida a participação e deriva o tenant do contexto autenticado.
 - Sessão: login por senha (Argon2id), refresh token com rotação e detecção de reuso, logout e logout-all, JWT de acesso validado localmente com consulta à sessão a cada pedido, rate limit de login e `GET /auth/me` nativo com o nome do usuário. Contrato esperado pelo BFF: `docs/API-CONTRACT.md` do `orbita-assistant-web`.
-- O roteamento usa dois tipos explícitos de tarefa: simples para o modelo econômico e avançada para o modelo avançado. Office usa a rota simples e Dev a avançada; a API valida o tipo.
+- O roteamento é decidido pelo servidor a cada pedido, por um indicador simples de complexidade (tipo de tarefa e tamanho da entrada), com limiar em configuração. Os dois fluxos podem usar os dois modelos, e a resposta informa o modelo e o motivo ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)).
+- O Dev tem uma tela web e, se couber, uma CLI que revisa o `git diff` em stage e autentica direto no Gateway ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)).
 - Os custos simulados são valores inteiros em centavos. O aviso ocorre em 80% do limite mensal por equipe; pedidos que ultrapassariam 100% são bloqueados. Sem orçamento, a chamada é bloqueada.
 - A API reserva o custo estimado atomicamente antes do adapter. Em timeout do adapter simulado, a reserva é liberada sem custo. Provider real com cobrança incerta está fora do MVA e exige política de reconciliação própria.
 - O período mensal usa UTC.
@@ -45,12 +46,12 @@ Construir uma fatia demonstrável da Órbita para mostrar um Gateway de IA com g
 - API modular única para autenticação (módulo próprio), Gateway, autorização, equipes/orçamentos, auditoria e adapters de modelos.
 - Persistência relacional e dois tenants com dados sintéticos.
 - Dois adapters simulados com custos fixos configuráveis e resultados determinísticos para demo.
-- Regra simples que usa classe/tipo de tarefa ou indicador de complexidade validado na API para decidir entre modelo econômico e avançado.
+- Regra simples por pedido, calculada na API a partir do tipo de tarefa e do tamanho da entrada, para decidir entre modelo econômico e avançado.
 - Contabilização mensal por equipe com bloqueio seguro diante de disputa simultânea.
 - Aviso ao atingir um limiar configurável.
 - Auditoria mínima sem armazenar prompt ou resposta por padrão.
 - Máscara de CPF/e-mail antes do adapter, se couber na fatia sem prejudicar os itens obrigatórios.
-- Interface única com fluxo Office de resumo e fluxo Dev de revisão de código, ambos chamando a mesma API.
+- Interface única com fluxo Office de resumo e fluxo Dev de revisão de código, ambos chamando a mesma API. CLI do Dev condicionada ao tempo.
 - Testes de autorização entre tenants, regra de roteamento, orçamento concorrente e auditoria; evals pequenos com conjunto e critérios explícitos.
 
 ### Fora do MVA
@@ -84,8 +85,23 @@ O desenho exato da reserva e reconciliação de custo depende da política para 
 1. Quais valores de custo simulados serão usados por modelo? Definir valores concretos junto às fixtures antes dos testes.
 2. ~~Quais roles/permissões serão mapeados para a consulta administrativa da auditoria?~~ Resolvida no [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md): campo `role` com `MEMBER` e `TENANT_ADMIN`.
 3. A máscara CPF/e-mail será implementada dentro do prazo, sem comprometer Gateway, arquitetura e protótipos?
-4. O candidato informou que dispõe de quatro dias. O enunciado oficial prevê uma semana. Planejar conservadoramente para quatro dias e confirmar com recrutamento se necessário.
+4. Onde a CLI do Dev vive (pasta própria no `orbita-gateway-api`, por exemplo) e qual o limiar de complexidade do roteamento. Definir antes das fatias S2 e S7 do [plano](PLANO-4-DIAS.md).
+5. O candidato informou que dispõe de quatro dias. O enunciado oficial prevê uma semana. Planejar conservadoramente para quatro dias e confirmar com recrutamento se necessário.
 
 ## 8. Critério de validação da especificação
 
 As decisões de escopo e política acima foram aprovadas pelo candidato. Antes de implementar, resta transformar valores de fixtures em contratos concretos e verificar o modelo de dados do template. O modelo de identidade foi revisado no [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md). Alterações posteriores à especificação devem ser registradas com motivo e impacto. Ver [ADR-0001](decisoes/ADR-0001-politicas-do-mva.md).
+
+## 9. Escolhas e simplificações em relação ao enunciado
+
+| Tema | Enunciado | Decidido aqui | Registro |
+|---|---|---|---|
+| Prazo | Uma semana | Planejado para quatro dias, a confirmar com o recrutamento | [PLANO-4-DIAS](PLANO-4-DIAS.md) |
+| Tenancy | Dois tenants com dados isolados; não define quantos tenants por usuário | Um usuário por tenant | [ADR-0001](decisoes/ADR-0001-politicas-do-mva.md), [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md) |
+| Autenticação | Não especificada | Dentro do Gateway, por senha e sessão; sem login social nem MFA | [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md) |
+| Roteamento | Regra simples, como custo contra complexidade | Por pedido, pelo tipo de tarefa e o tamanho da entrada | [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
+| Modelos | Podem ser simulados | Dois adapters simulados determinísticos; nenhum provider real | Seção 4 |
+| Evals | Conjunto pequeno que avalia a qualidade das respostas | Sobre adapters simulados: avaliam a lógica e a rubrica, não modelos reais | [EVALS](EVALS.md) |
+| Dev | Interface simples ou linha de comando | Tela web e CLI condicionada ao tempo | [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
+| Máscara de CPF e e-mail | Desejável | Incluída apenas se couber sem comprometer os itens obrigatórios | Seção 3 |
+
