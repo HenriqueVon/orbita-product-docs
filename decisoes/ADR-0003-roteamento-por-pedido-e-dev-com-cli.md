@@ -26,4 +26,4 @@
 - A auditoria registra o modelo escolhido e o custo, e a resposta registra o motivo, sem guardar o conteúdo do pedido.
 - O custo estimado depende do modelo escolhido, então a reserva do orçamento acontece depois do roteamento.
 - A CLI soma cerca de meio dia e introduz um segundo caminho de autenticação. Por isso é a segunda fatia a cortar, depois da máscara de CPF e e-mail.
-- Os valores do limiar de complexidade e a pasta onde a CLI vive ainda precisam ser definidos antes da implementação.
+- O indicador e o limiar foram definidos na S2: complexidade = base do tipo de tarefa (`classify` 1, `summarize` 1, `draft` 2, `review-code` 3) mais 1 a cada 1.000 caracteres da entrada (no máximo 3), com limiar 3 em configuração. A pasta onde a CLI vive ainda precisa ser definida antes da S7.
