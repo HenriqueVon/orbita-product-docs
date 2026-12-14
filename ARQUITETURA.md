@@ -41,6 +41,7 @@ O Office e o Dev compartilham identidade, Gateway, políticas, persistência, ob
 - **PostgreSQL e Prisma:** simplificam integridade relacional e oferecem transações/locks para orçamento. A prova de concorrência precisa usar banco real.
 - **Modelos simulados:** tornam custo e resultado repetíveis e eliminam dependência externa na apresentação. Não provam qualidade de provider real, latência ou preço de mercado.
 - **BFF:** mantém tokens fora do JavaScript e aproveita a estrutura existente. Acrescenta processo e configuração local.
+- **Idioma da interface:** o Órbita Web abre sempre em português, sem olhar o idioma do navegador, e mantém o inglês como escolha no seletor. O motivo do roteamento e a resposta simulada saem do Gateway já em português e a tela os mostra como chegam; um provider real exigiria decidir a língua da resposta.
 - **Autenticação integrada ao Gateway** ([ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md)): um serviço e um banco só, sem chamada de rede por pedido, mas a identidade fica acoplada ao Gateway. Sinais para extraí-la como serviço: um segundo consumidor, SSO corporativo exigido por cliente ou necessidade de disponibilidade independente. Login social e MFA ficam fora da primeira fatia.
 
 ## Evolução de 1 para 20 clientes
