@@ -32,7 +32,7 @@ O Office e o Dev compartilham identidade, Gateway, políticas, persistência, ob
 5. O serviço de política verifica o orçamento e reserva de forma atômica o custo estimado do modelo escolhido.
 6. A camada de privacidade mascara CPF/e-mail conforme a política aprovada.
 7. A chamada ao modelo acontece sem transação/lock aberto.
-8. O resultado e o custo final são conciliados segundo uma política explicitada. A auditoria registra identidade, instante, modelo e custo, sem guardar conteúdo sensível por padrão.
+8. O resultado e o custo final são conciliados segundo uma política explicitada. A auditoria registra identidade, instante, modelo e custo, sem guardar conteúdo sensível por padrão: o pedido que chega ao modelo é gravado `PENDING` na mesma transação da reserva e completado depois, e os recusados são gravados finais (ADR 0009 do `orbita-gateway-api`).
 9. A API retorna ao BFF o resultado e metadados úteis à interface, sem expor segredos do provider.
 
 ## Limites e trade-offs
