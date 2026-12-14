@@ -7,6 +7,8 @@
 ```mermaid
 flowchart LR
   U[Usuários] --> W[Órbita Web<br/>Office e Dev]
+  U --> CLI[CLI do Dev<br/>condicional]
+  CLI --> API
   W --> BFF[BFF<br/>sessão e proxy]
   BFF --> API[Gateway API<br/>Express modular]
   API --> AUTH[Autenticação e autorização<br/>sessão, tenant, equipe, role]
@@ -19,15 +21,15 @@ flowchart LR
   API --> EVAL[Evals offline]
 ```
 
-O Office e o Dev compartilham identidade, Gateway, políticas, persistência, observabilidade e critérios de avaliação. Cada fluxo mantém sua interface e instruções próprias. O BFF protege os tokens da aplicação no navegador e encaminha as chamadas ao backend conforme as regras do template web.
+O Office e o Dev compartilham identidade, Gateway, políticas, persistência, observabilidade e critérios de avaliação. Cada fluxo mantém sua interface e instruções próprias; o Dev tem também uma CLI condicionada ao tempo, que fala direto com o Gateway. O BFF protege os tokens da aplicação no navegador e encaminha as chamadas ao backend conforme as regras do template web.
 
 ## Fluxo de uma solicitação
 
 1. O usuário autentica-se. A API valida senha e cria a sessão; a cada pedido seguinte valida o token de acesso, a sessão ativa e o usuário ativo.
 2. O BFF envia a solicitação autenticada à API.
 3. A API deriva usuário e tenant do contexto autenticado (`User.tenantId`), valida que a equipe escolhida pertence ao tenant e ao usuário e ignora identificadores de tenant fornecidos pelo cliente.
-4. O serviço de política verifica orçamento e calcula uma estimativa/reserva de custo de forma atômica.
-5. O roteador escolhe um adapter segundo regra determinística.
+4. O roteador calcula o indicador de complexidade (tipo de tarefa e tamanho da entrada) e escolhe um adapter segundo regra determinística ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)).
+5. O serviço de política verifica o orçamento e reserva de forma atômica o custo estimado do modelo escolhido.
 6. A camada de privacidade mascara CPF/e-mail conforme a política aprovada.
 7. A chamada ao modelo acontece sem transação/lock aberto.
 8. O resultado e o custo final são conciliados segundo uma política explicitada. A auditoria registra identidade, instante, modelo e custo, sem guardar conteúdo sensível por padrão.

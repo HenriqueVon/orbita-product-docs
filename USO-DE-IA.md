@@ -17,13 +17,14 @@ Registro geral, por fase e decisão, não por interação. Contém apenas o que 
 | Organização dos repositórios | Hooks versionados que bloqueiam commit e push diretos em `main` e `develop`; documentação traduzida para português; regras de operação do Claude Code | O candidato escolheu a abordagem, autorizou cada branch e fez os merges |
 | Revisão do desafio contra as especificações | Cruzamento dos requisitos com os documentos, apontando lacunas e contradições | O candidato decidiu o que tratar e quais soluções adotar |
 | Autenticação no Gateway | Atualização do SDD, da arquitetura e do ADR-0002 | O candidato decidiu levar a autenticação para dentro do Gateway e usar um `role` simples |
+| Plano de implementação e roteamento | Atualização do plano, do SDD e da arquitetura, com fatias e gates e um ADR novo (ADR-0003) | O candidato decidiu o roteamento por pedido, o Dev com tela web e CLI, a estrutura por gates e um PR por gate |
 
 ## O que precisou ser corrigido
 
 1. **Autenticação "inexistente".** A revisão do Claude Code concluiu que o Gateway não tinha autenticação e que seria preciso construí-la do zero, o que o plano de quatro dias não previa. O candidato corrigiu a premissa: já havia uma implementação em projeto anterior dele, reaproveitável. O plano e a arquitetura foram atualizados.
 2. **Tenant como `Client`.** A especificação inicial, nascida do planejamento com o ChatGPT, tratava cada `Client` do modelo de autenticação como um tenant. Ao conferir o código existente, viu-se que `Client` era um aplicativo, não uma empresa cliente. O tenant passou a ser um modelo próprio ([ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md)).
 
-Outros achados da revisão (roteamento, evals e contradições entre documentos) ainda estão em tratamento e entram aqui quando corrigidos.
+O roteamento e o protótipo do Dev foram decididos no ADR-0003. Outros achados da revisão (evals, arquitetura da Órbita completa e contradições entre documentos) ainda estão em tratamento e entram aqui quando corrigidos.
 
 ## Responsabilidade humana e limites
 

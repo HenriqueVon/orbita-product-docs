@@ -6,12 +6,12 @@ Os itens abaixo são critérios propostos a partir do enunciado. Resultados fica
 |---|---|---|---|---|
 | G-01 | Dois tenants com dados isolados | Obrigatório | Teste de acesso cruzado a equipe, orçamento e auditoria | Saída do teste de integração com PostgreSQL |
 | G-06 | Autenticação e sessão no Gateway (login, refresh com rotação e reuso, logout, logout-all, `/auth/me`, leitura da auditoria só por `TENANT_ADMIN`) | Obrigatório | Testes do contrato de sessão do BFF e de autorização por `role` | Saída dos testes de integração com PostgreSQL |
-| G-02 | Seleção entre dois modelos | Obrigatório | Casos determinísticos que exercitam as duas rotas | Teste unitário e resposta da demo indicando modelo |
+| G-02 | Seleção por pedido entre dois modelos, com o motivo na resposta | Obrigatório | Casos determinísticos em que cada fluxo usa os dois modelos | Teste unitário e resposta da demo indicando modelo e motivo |
 | G-03 | Orçamento mensal por equipe, aviso e bloqueio | Obrigatório | Casos abaixo, no limiar, acima e disputa concorrente | Teste transacional no banco real e registros de consumo |
 | G-04 | Auditoria de usuário, instante, modelo e custo | Obrigatório | Verificar persistência e autorização de leitura | Teste de integração e amostra sanitizada |
 | G-05 | Mascarar CPF/e-mail antes do modelo | Desejável | Capturar entrada efetiva recebida pelo adapter | Teste do adapter com valores sintéticos |
 | O-01 | Fluxo Office ponta a ponta sobre Gateway | Obrigatório | Exercitar interface, chamada, resultado e erro | Diagrama, justificativa e gravação/captura da demo |
-| D-01 | Fluxo Dev ponta a ponta sobre Gateway | Obrigatório | Exercitar interface, chamada, resultado e erro | Diagrama, justificativa e gravação/captura da demo |
+| D-01 | Fluxo Dev ponta a ponta sobre Gateway (tela web; CLI condicional) | Obrigatório | Exercitar interface, chamada, resultado e erro | Diagrama, justificativa e gravação/captura da demo |
 | A-01 | Arquitetura compartilhada e específica | Obrigatório | Revisão do diagrama e trade-offs | `ARQUITETURA.md` e diagrama |
 | A-02 | Evolução de 1 a 20 clientes com sinais | Obrigatório | Conferir sinais que condicionam mudanças | `ARQUITETURA.md` |
 | R-01 | Roadmap de 12 meses, escopo/exclusões/condições | Obrigatório | Revisão da sequência e critérios de mudança | `ROADMAP.md` |

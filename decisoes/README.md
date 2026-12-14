@@ -12,18 +12,22 @@ Este índice separa acordos explícitos de propostas ainda sujeitas a validaçã
 - Fluxo de mudanças com branches de trabalho e PRs para `develop`/`main`; hooks locais como proteção auxiliar.
 - No MVA, tenant representa uma empresa cliente, modelada como `Tenant` no Gateway. Cada usuário pertence a um único tenant, que possui suas equipes, orçamentos e auditoria isolados. O enunciado exige dois tenants com isolamento, enquanto a cardinalidade usuário-tenant é uma simplificação adotada para a entrega.
 - Leitura da auditoria restrita a usuários com `role` `TENANT_ADMIN`, apenas do próprio tenant ([ADR-0002](ADR-0002-autenticacao-no-gateway.md)).
+- Roteamento decidido pelo servidor a cada pedido, por um indicador simples de complexidade ([ADR-0003](ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)).
+- Dev com tela web e, se couber, uma CLI que revisa o `git diff` em stage ([ADR-0003](ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)).
+- Entrega organizada em fatias e três gates, com um PR por gate nos repositórios de código ([PLANO-4-DIAS](../PLANO-4-DIAS.md)).
 
 ## Propostas a validar
 
 - Monólito modular em Express, TypeScript, Prisma e PostgreSQL baseado no template.
-- Modelos simulados determinísticos, custo inteiro e regra transparente de roteamento.
+- Modelos simulados determinísticos e custo inteiro.
 - Office para resumo e Dev para revisão de código.
 - Política de orçamento fail-closed na ausência de configuração.
 - Política para reserva, timeout e custo incerto do provider.
 
 ## ADRs
 
-- [ADR-0001 — Políticas funcionais do MVA](ADR-0001-politicas-do-mva.md) (itens 1 e 2 revisados pelo ADR-0002)
+- [ADR-0001 — Políticas funcionais do MVA](ADR-0001-politicas-do-mva.md) (itens 1 e 2 revisados pelo ADR-0002, item 3 pelo ADR-0003)
 - [ADR-0002 — Autenticação dentro do Gateway](ADR-0002-autenticacao-no-gateway.md)
+- [ADR-0003 — Roteamento por pedido e Dev com tela web e CLI](ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)
 
 Ao validar cada proposta, criar ADR numerado com contexto, decisão, consequências e estado. Enquanto isso, a SDD marca explicitamente suas hipóteses.
