@@ -49,4 +49,4 @@ Não é uma meta automática de migração tecnológica. Medir adoção, custo, 
 
 ## Diagramas complementares
 
-O fluxo de produto está em [FLUXOS.md](FLUXOS.md). O detalhamento do orçamento concorrente e do tratamento de timeout depende da validação das decisões abertas na [SDD](SDD.md).
+O fluxo de produto está em [FLUXOS.md](FLUXOS.md). O orçamento concorrente usa um UPDATE condicional por equipe e mês, e o timeout do adapter simulado devolve a reserva (ADR 0008 do `orbita-gateway-api` e [SDD](SDD.md)).

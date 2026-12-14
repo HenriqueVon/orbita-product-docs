@@ -68,7 +68,7 @@ Monólito modular no backend existente, em Express/TypeScript/Prisma/PostgreSQL 
 
 O Gateway recebe uma identidade autenticada (sessão validada no próprio Gateway), valida a equipe no tenant autorizado, aplica política de dados, roteia, reserva/contabiliza orçamento, chama o adapter fora da transação de banco e registra auditoria. A chamada externa não deve ocorrer com lock/transação de orçamento mantida aberta.
 
-O desenho exato da reserva e reconciliação de custo depende da política para timeout e cobrança incerta, ainda aberta. Não alegar garantia de exactly-once junto a provider externo.
+A reserva é um UPDATE condicional por equipe e mês, que trava a linha e só soma o custo se o total couber no limite; pedidos simultâneos nunca passam do limite juntos (decisão e prova no ADR 0008 do `orbita-gateway-api`). Em timeout ou falha do adapter simulado, a reserva é devolvida. A reconciliação com um provider real, que pode cobrar por uma chamada sem resposta, continua fora do MVA. Não alegar garantia de exactly-once junto a provider externo.
 
 ## 6. Requisitos não funcionais
 
