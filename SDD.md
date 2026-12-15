@@ -90,7 +90,7 @@ A auditoria é uma linha por pedido, os recusados inclusive: o que chega ao mode
 
 ## 8. Critério de validação da especificação
 
-As decisões de escopo e política acima foram aprovadas pelo candidato. Antes de implementar, resta transformar valores de fixtures em contratos concretos e verificar o modelo de dados do template. O modelo de identidade foi revisado no [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md). Alterações posteriores à especificação devem ser registradas com motivo e impacto. Ver [ADR-0001](decisoes/ADR-0001-politicas-do-mva.md).
+As decisões de escopo e política acima foram aprovadas pelo candidato. Os valores de fixtures viraram contratos concretos nas fatias já entregues do [plano](PLANO-4-DIAS.md). O modelo de identidade foi revisado no [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md). Alterações posteriores à especificação devem ser registradas com motivo e impacto. Ver [ADR-0001](decisoes/ADR-0001-politicas-do-mva.md).
 
 ## 9. Escolhas e simplificações em relação ao enunciado
 
@@ -105,3 +105,33 @@ As decisões de escopo e política acima foram aprovadas pelo candidato. Antes d
 | Dev | Interface simples ou linha de comando | Tela web e CLI condicionada ao tempo | [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
 | Máscara de CPF e e-mail | Desejável | Incluída na S5, com os limites da detecção documentados | Seção 3 |
 
+## 10. Limitações e fora do escopo
+
+Esta seção lista o que a solução não faz ou não prova hoje, com a fonte de cada item. O que está aqui é uma decisão de escopo ou um limite conhecido, e não uma pendência escondida.
+
+### O que ficou de fora de propósito
+
+| Tema | O que não existe | Por quê / onde está o plano |
+|---|---|---|
+| Provider real | Nenhum modelo real é chamado; os custos são centavos fictícios | O desafio pede modelos simulados. Fonte: [DEMO](DEMO.md) |
+| Qualidade das respostas | Só os dois casos de privacidade recebem nota | O adapter simulado responde com uma frase fixa. Fonte: [EVALS](EVALS.md) |
+| CLI do Dev | Não implementada; o Dev funciona só pela tela web | Decisão da S7 (ver plano). Fonte: [PLANO-4-DIAS](PLANO-4-DIAS.md) |
+| Administração do orçamento | O limite por equipe vem do seed; não há API nem tela para alterá-lo | Roadmap, meses 2 a 3. Fonte: [ROADMAP](ROADMAP.md) |
+| Login social e MFA | Só e-mail e senha | Roadmap, meses 7 a 9. Fonte: [ROADMAP](ROADMAP.md) |
+| Vários tenants por usuário | Um usuário pertence a um tenant | Escolha do MVA. Fonte: SDD §9 |
+| Histórico de resultados | A auditoria não guarda prompt nem resposta, e não há histórico de resultados | Em aberto nos fluxos; o MVA evita guardar conteúdo sem necessidade. Fonte: [FLUXOS](FLUXOS.md) e SDD §3 |
+
+### Limites conhecidos do que foi construído
+
+- **Roteamento:** decide só por tipo e tamanho, nunca pelo conteúdo. No eval, 9 de 12 casos concordam com o nosso julgamento; 2 saem subroteados e 1 superroteado. O custo total é igual nos dois conjuntos porque os erros se compensam. Fonte: [EVALS](EVALS.md).
+- **Máscara de CPF e e-mail:** cobre CPF de 11 dígitos, com ou sem pontuação, e e-mails comuns. E-mail por extenso, CPF separado por espaços, nomes, telefones, RG e endereços passam sem máscara, e um número de 11 dígitos que não é CPF também é mascarado. Não é anonimização nem prevenção de perda de dados. Fonte: ADR 0010 do Gateway e [ADR-0001](decisoes/ADR-0001-politicas-do-mva.md).
+- **Limite de requisições:** o throttle é global, e não por chamador; um chamador pode usar todo o orçamento de requisições. Fonte: `docs/SECURITY.md` do Gateway.
+- **API key:** uma chave única, sem rotação automática; trocar a chave tem uma janela curta com `403`. Fonte: `docs/SECURITY.md` do Gateway.
+- **Evals:** doze casos sintéticos não representam o tráfego real, e os rótulos são um julgamento. Fonte: [EVALS](EVALS.md).
+
+### O que a demonstração não prova
+
+- **Largura de celular:** conferida na Auditoria e no resultado do Office. As demais telas não foram conferidas nessa largura. Fonte: [DEMO](DEMO.md).
+- **Navegadores:** o e2e roda no Chrome. O Firefox é opcional (`E2E_FIREFOX=1`) e não foi rodado; o WebKit não é coberto, porque o Safari não guarda cookie `Secure` em `http://localhost`.
+- **Repetição:** a demonstração não se repete no mesmo banco, porque o orçamento consumido e a auditoria não se desfazem. Para repetir, criar um banco novo. Fonte: [DEMO](DEMO.md).
+- **Prazo:** planejado para quatro dias, contra uma semana no enunciado. Fonte: SDD §7 e §9.

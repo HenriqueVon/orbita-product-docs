@@ -1,6 +1,6 @@
 # Fluxos Office e Dev
 
-**Proposta para validar.** Ambos usam a mesma API Gateway e identidade. Os resultados simulados devem ser claramente indicados durante a demonstração.
+**Os dois fluxos estão implementados na tela web** (S6), com seleção de equipe, tipo de tarefa e texto, e o resultado mostra modelo, motivo, custo simulado e o saldo do orçamento. Os passos opcionais dos diagramas que a tela não tem, escolher o objetivo ou o tamanho do resumo e definir o foco da revisão, são desenho e não foram implementados. A CLI do Dev segue condicional. Ambos usam a mesma API Gateway e identidade. Os resultados simulados devem ser claramente indicados durante a demonstração.
 
 ## Órbita Office — resumir texto ou documento
 
