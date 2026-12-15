@@ -126,7 +126,7 @@ Esta seção lista o que a solução não faz ou não prova hoje, com a fonte de
 - **Roteamento:** decide só por tipo e tamanho, nunca pelo conteúdo. No eval, 9 de 12 casos concordam com o nosso julgamento; 2 saem subroteados e 1 superroteado. O custo total é igual nos dois conjuntos porque os erros se compensam. Fonte: [EVALS](EVALS.md).
 - **Máscara de CPF e e-mail:** cobre CPF de 11 dígitos, com ou sem pontuação, e e-mails comuns. E-mail por extenso, CPF separado por espaços, nomes, telefones, RG e endereços passam sem máscara, e um número de 11 dígitos que não é CPF também é mascarado. Não é anonimização nem prevenção de perda de dados. Fonte: ADR 0010 do Gateway e [ADR-0001](decisoes/ADR-0001-politicas-do-mva.md).
 - **Limite de requisições:** o throttle é global, e não por chamador; um chamador pode usar todo o orçamento de requisições. Fonte: `docs/SECURITY.md` do Gateway.
-- **API key:** uma chave única, sem rotação automática; trocar a chave tem uma janela curta com `403`. Fonte: `docs/SECURITY.md` do Gateway.
+- **API key:** uma chave única, sem rotação automática; trocar a chave tem uma janela curta em que quem ainda usa a antiga recebe `401`. Fonte: `docs/SECURITY.md` do Gateway.
 - **Evals:** doze casos sintéticos não representam o tráfego real, e os rótulos são um julgamento. Fonte: [EVALS](EVALS.md).
 
 ### O que a demonstração não prova
