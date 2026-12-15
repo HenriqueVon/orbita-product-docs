@@ -30,7 +30,7 @@ O Office e o Dev compartilham identidade, Gateway, políticas, persistência, ob
 3. A API deriva usuário e tenant do contexto autenticado (`User.tenantId`), valida que a equipe escolhida pertence ao tenant e ao usuário e ignora identificadores de tenant fornecidos pelo cliente.
 4. O roteador calcula o indicador de complexidade (tipo de tarefa e tamanho da entrada) e escolhe um adapter segundo regra determinística ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)).
 5. O serviço de política verifica o orçamento e reserva de forma atômica o custo estimado do modelo escolhido.
-6. A camada de privacidade mascara CPF/e-mail conforme a política aprovada.
+6. A camada de privacidade troca CPFs e e-mails por `[CPF]` e `[EMAIL]` antes do adapter; o roteamento e o custo usam o texto original, e a resposta conta quantos valores foram mascarados ([ADR 0010 do Gateway](https://github.com/HenriqueVon/orbita-gateway-api/blob/develop/docs/adr/0010-masking-cpf-and-email-before-the-model.md)).
 7. A chamada ao modelo acontece sem transação/lock aberto.
 8. O resultado e o custo final são conciliados segundo uma política explicitada. A auditoria registra identidade, instante, modelo e custo, sem guardar conteúdo sensível por padrão: o pedido que chega ao modelo é gravado `PENDING` na mesma transação da reserva e completado depois, e os recusados são gravados finais (ADR 0009 do `orbita-gateway-api`).
 9. A API retorna ao BFF o resultado e metadados úteis à interface, sem expor segredos do provider.

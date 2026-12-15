@@ -36,8 +36,8 @@ Construir uma fatia demonstrável da Órbita para mostrar um Gateway de IA com g
 - A API reserva o custo estimado atomicamente antes do adapter. Em timeout do adapter simulado, a reserva é liberada sem custo. Provider real com cobrança incerta está fora do MVA e exige política de reconciliação própria.
 - O período mensal usa UTC.
 - A auditoria guarda tenant, equipe, usuário, instante UTC, modelo, custo e resultado/status, sem prompt nem resposta. A consulta é limitada ao tenant e a usuários com `role` `TENANT_ADMIN`; `MEMBER` não a lê.
-- A máscara de CPF/e-mail será incluída se couber sem comprometer os requisitos obrigatórios. Ela será comprovada observando o payload entregue ao adapter, com dados sintéticos e limitações documentadas.
-- Os evals têm duas camadas, sobre adapters simulados. O roteamento tem 12 casos sintéticos com o modelo adequado rotulado, e foi executado: 9 concordam com o rótulo. A qualidade das respostas tem quatro casos sintéticos (dois Office e dois Dev, mais o PRIV-01, bloqueado pela máscara) e uma rubrica para correção, utilidade e invenção de fatos; nenhum recebeu nota, porque o adapter simulado não recebe o conteúdo do pedido. Resultados simulados são identificados como tais. Veja o [EVALS](EVALS.md).
+- A máscara de CPF/e-mail foi incluída: o Gateway troca os valores por `[CPF]` e `[EMAIL]` antes do adapter, e a prova observa o payload entregue ao adapter, com dados sintéticos. O roteamento e o custo continuam sobre o texto original. Não é anonimização: e-mail por extenso, CPF separado por espaços, nomes, telefones, RG e endereços passam.
+- Os evals têm duas camadas, sobre adapters simulados. O roteamento tem 12 casos sintéticos com o modelo adequado rotulado, e foi executado: 9 concordam com o rótulo. A qualidade das respostas tem quatro casos sintéticos (dois Office e dois Dev) e uma rubrica para correção, utilidade e invenção de fatos; nenhum recebeu nota, porque o adapter simulado responde com uma frase fixa. Os dois casos de privacidade (PRIV-01 e PRIV-02) conferem, sem pessoa, que nenhum valor sintético chega ao adapter, e passam. Resultados simulados são identificados como tais. Veja o [EVALS](EVALS.md).
 
 ## 4. Proposta de escopo MVA
 
@@ -50,7 +50,7 @@ Construir uma fatia demonstrável da Órbita para mostrar um Gateway de IA com g
 - Contabilização mensal por equipe com bloqueio seguro diante de disputa simultânea.
 - Aviso ao atingir um limiar configurável.
 - Auditoria mínima sem armazenar prompt ou resposta por padrão.
-- Máscara de CPF/e-mail antes do adapter, se couber na fatia sem prejudicar os itens obrigatórios.
+- Máscara de CPF/e-mail antes do adapter (implementada na S5).
 - Interface única com fluxo Office de resumo e fluxo Dev de revisão de código, ambos chamando a mesma API. CLI do Dev condicionada ao tempo.
 - Testes de autorização entre tenants, regra de roteamento, orçamento concorrente e auditoria; evals pequenos com conjunto e critérios explícitos.
 
@@ -84,7 +84,7 @@ A auditoria é uma linha por pedido, os recusados inclusive: o que chega ao mode
 
 1. ~~Quais valores de custo simulados serão usados por modelo?~~ Resolvida na S2, em centavos inteiros: `orbita-lite` custa 2 mais 1 por 1.000 caracteres iniciados da entrada, e `orbita-pro` custa 10 mais 5 por 1.000 caracteres iniciados. Os valores estão no `orbita-gateway-api` (`MODELS`) e no seu `docs/DOMAIN.md` §3.2.
 2. ~~Quais roles/permissões serão mapeados para a consulta administrativa da auditoria?~~ Resolvida no [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md): campo `role` com `MEMBER` e `TENANT_ADMIN`.
-3. A máscara CPF/e-mail será implementada dentro do prazo, sem comprometer Gateway, arquitetura e protótipos?
+3. ~~A máscara CPF/e-mail será implementada dentro do prazo, sem comprometer Gateway, arquitetura e protótipos?~~ Respondida: implementada na S5, depois de fechados o G1 e o G2.
 4. Onde a CLI do Dev vive (pasta própria no `orbita-gateway-api`, por exemplo). Definir antes da fatia S7 do [plano](PLANO-4-DIAS.md). O limiar de complexidade do roteamento foi resolvido na S2: a complexidade é a base do tipo de tarefa (`classify` 1, `summarize` 1, `draft` 2, `review-code` 2) mais 1 a cada 1.000 caracteres da entrada, no máximo 3; a partir de 3 (variável `ROUTING_COMPLEXITY_THRESHOLD`) o pedido vai para o modelo avançado.
 5. O candidato informou que dispõe de quatro dias. O enunciado oficial prevê uma semana. Planejar conservadoramente para quatro dias e confirmar com recrutamento se necessário.
 
@@ -103,5 +103,5 @@ As decisões de escopo e política acima foram aprovadas pelo candidato. Antes d
 | Modelos | Podem ser simulados | Dois adapters simulados determinísticos; nenhum provider real | Seção 4 |
 | Evals | Dois conjuntos pequenos: a decisão de roteamento, executada, e a qualidade das respostas, com rubrica e sem notas | Sobre adapters simulados: avaliam a regra e a rubrica, não modelos reais | [EVALS](EVALS.md) |
 | Dev | Interface simples ou linha de comando | Tela web e CLI condicionada ao tempo | [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
-| Máscara de CPF e e-mail | Desejável | Incluída apenas se couber sem comprometer os itens obrigatórios | Seção 3 |
+| Máscara de CPF e e-mail | Desejável | Incluída na S5, com os limites da detecção documentados | Seção 3 |
 
