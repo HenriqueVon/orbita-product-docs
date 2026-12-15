@@ -1,6 +1,6 @@
 # Arquitetura da Órbita
 
-**Estado: atualizado conforme as fatias entregues** (o [plano](PLANO-4-DIAS.md) mostra quais). A CLI do Dev segue condicional, e o que o [roadmap](ROADMAP.md) descreve é evolução proposta, e não implementação. O que ficou de fora está em [Limitações e fora do escopo](SDD.md#10-limitações-e-fora-do-escopo).
+**Estado: atualizado conforme as fatias entregues** (o [plano](PLANO-4-DIAS.md) mostra quais). A CLI do Dev ficou fora do escopo ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)), e o que o [roadmap](ROADMAP.md) descreve é evolução proposta, e não implementação. O que ficou de fora está em [Limitações e fora do escopo](SDD.md#10-limitações-e-fora-do-escopo).
 
 ## Visão completa: o que as três frentes compartilham
 
@@ -14,7 +14,7 @@ flowchart TB
     end
     subgraph DEV["Órbita Dev"]
       DV1["Tela de revisão<br/>de trecho de código"]
-      DV2["CLI sobre o git diff<br/>condicional"]:::evolucao
+      DV2["CLI sobre o git diff<br/>fora do escopo"]:::evolucao
       DV3["Agentes integrados<br/>ao repositório e ao PR"]:::evolucao
     end
     subgraph GOV["Órbita Gateway: governança"]
@@ -60,7 +60,7 @@ Caixas e setas tracejadas são evolução; o resto está construído e coberto p
 | Observabilidade | Compartilhada | Uma linha de log JSON por requisição (`http_request`) e por evento (`app_error`, `model_call_failed`, eventos de login), com o request id; a trilha de auditoria guarda modelo e custo por usuário e equipe. Não há métricas, painéis nem alarmes | Métricas por tenant, alarmes e tracing |
 | Avaliação de qualidade | Compartilhada | `npm run evals` no Gateway: 12 casos de roteamento e uma rubrica de qualidade, sobre os adapters simulados ([EVALS](EVALS.md)) | Evals contínuos com provider real, por frente |
 | Office | Específica | Tela de resumo de texto ou documento ([FLUXOS](FLUXOS.md)) | Documentos maiores, conectores e outros fluxos |
-| Dev | Específica | Tela de revisão de trecho de código; a CLI é condicional ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)) | Integração com repositório e PR, e agentes, que pedem execução assíncrona |
+| Dev | Específica | Tela de revisão de trecho de código; a CLI ficou fora do escopo ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)) | Integração com repositório e PR, e agentes, que pedem execução assíncrona |
 | Gateway, como frente | Específica | Tela de auditoria do tenant, só para o `TENANT_ADMIN`; o saldo das equipes aparece nas telas do Office e do Dev | Administração de orçamento e políticas, com histórico ([roadmap](ROADMAP.md), meses 2–3) |
 
 ## Contexto e componentes
@@ -70,9 +70,7 @@ O que está construído hoje, peça por peça.
 ```mermaid
 flowchart LR
   U[Usuários] --> W[Órbita Web<br/>Office e Dev]
-  U --> CLI[CLI do Dev<br/>condicional]
-  CLI --> API
-  W --> BFF[BFF<br/>sessão e proxy]
+    W --> BFF[BFF<br/>sessão e proxy]
   BFF --> API[Gateway API<br/>Express modular]
   API --> AUTH[Autenticação e autorização<br/>sessão, tenant, equipe, role]
   API --> POL[Políticas<br/>tenant, equipe, orçamento]
@@ -84,7 +82,7 @@ flowchart LR
   API --> EVAL[Evals offline]
 ```
 
-O Office e o Dev compartilham identidade, Gateway, políticas, persistência, observabilidade e critérios de avaliação. Cada fluxo mantém sua interface e instruções próprias; o Dev tem também uma CLI condicionada ao tempo, que fala direto com o Gateway. O BFF protege os tokens da aplicação no navegador e encaminha as chamadas ao backend conforme as regras do template web.
+O Office e o Dev compartilham identidade, Gateway, políticas, persistência, observabilidade e critérios de avaliação. Cada fluxo mantém sua interface e instruções próprias; o Dev não tem CLI nesta entrega: ela exigiria um segundo chamador do Gateway, e a decisão está no [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md). O BFF protege os tokens da aplicação no navegador e encaminha as chamadas ao backend conforme as regras do template web.
 
 ## Fluxo de uma solicitação
 
