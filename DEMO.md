@@ -150,7 +150,8 @@ Capturas de tela em 1280×800, geradas com um Chrome automatizado (Playwright) s
 - Gateway, `npm run test:run`: 28 arquivos e 205 testes, com os 29 dos evals (a branch dos evals; sem eles, 24 arquivos e 176 testes).
 - Gateway, `npm run evals` (15/12/2026): roteamento 9 de 12 concordam (75%); qualidade 2 de 6 avaliados, os dois de privacidade, que passam, conforme o [EVALS.md](EVALS.md).
 - Gateway, depois da S5 (15/12/2026): `npm run test:run` com 29 arquivos e 238 testes, e `npm run test:integration` com 7 arquivos e 107 testes. Web: 24 arquivos e 277 testes.
-- Web, `npm run test:run`: 24 arquivos e 275 testes, incluindo os de contrato pelo BFF real contra a API falsa.
+- Web, `npm run test:run`: 24 arquivos e 277 testes, incluindo os de contrato pelo BFF real contra a API falsa.
+- Web, `npm run test:e2e` (15/12/2026): 24 testes passam em cerca de 1 minuto, com o Chrome, o app construído e a API falsa. A suíte grava o inglês no navegador de cada teste e confere, numa spec própria, que a tela abre em português. Essa evidência vale a partir do merge da correção do e2e no web.
 
 ## O que esta demonstração não cobre
 
@@ -158,7 +159,6 @@ Capturas de tela em 1280×800, geradas com um Chrome automatizado (Playwright) s
 - **Máscara de CPF e e-mail** (S5): implementada depois das capturas, que não a mostram. Para vê-la, enviar no Office um texto com um CPF e um e-mail sintéticos (por exemplo `000.000.000-00` e um endereço `@example.com`): o resultado diz quantos foram mascarados antes do modelo. Ela não é anonimização, e os limites estão no ADR 0010 do Gateway.
 - **CLI do Dev** (S7): ainda não implementada. O Dev funciona só pela tela web.
 - **Qualidade das respostas:** o eval de roteamento roda; no de qualidade só os casos de privacidade recebem nota, porque o adapter simulado responde com uma frase fixa.
-- **`npm run test:e2e` do web:** não foi executado.
-- **Largura de celular:** conferida só na Auditoria.
+- **Largura de celular:** conferida na Auditoria e no resultado do Office (em 375 px). As demais telas não foram conferidas nessa largura.
 
 Não relatar como concluída nenhuma evidência ainda não produzida.
