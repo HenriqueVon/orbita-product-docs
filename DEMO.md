@@ -128,7 +128,7 @@ No `orbita-gateway-api`, sem banco e sem `.env`:
 npm run evals
 ```
 
-Esperado: uma linha `evals_done` com `routingAgreed` 9 de `routingTotal` 12 e `qualityGraded` 0 de `qualityTotal` 5, e o relatório em `evals/results/<data>-evals.md`. O resultado, as três divergências e o que o eval não mede estão no [EVALS.md](EVALS.md). O ponto a mostrar: o custo total sai igual com as decisões do roteador e com os rótulos, porque um superroteamento e dois subroteamentos se compensam, e por isso o relatório separa as duas parcelas.
+Esperado: uma linha `evals_done` com `routingAgreed` 9 de `routingTotal` 12 e `qualityGraded` 2 de `qualityTotal` 6, e o relatório em `evals/results/<data>-evals.md`. O resultado, as três divergências e o que o eval não mede estão no [EVALS.md](EVALS.md). O ponto a mostrar: o custo total sai igual com as decisões do roteador e com os rótulos, porque um superroteamento e dois subroteamentos se compensam, e por isso o relatório separa as duas parcelas.
 
 ## Evidências
 
@@ -152,6 +152,25 @@ Capturas de tela em 1280×800, geradas com um Chrome automatizado (Playwright) s
 - Gateway, depois da S5 (15/12/2026): `npm run test:run` com 29 arquivos e 238 testes, e `npm run test:integration` com 7 arquivos e 107 testes. Web: 24 arquivos e 277 testes.
 - Web, `npm run test:run`: 24 arquivos e 277 testes, incluindo os de contrato pelo BFF real contra a API falsa.
 - Web, `npm run test:e2e` (15/12/2026): 24 testes passam em cerca de 1 minuto, com o Chrome, o app construído e a API falsa. A suíte grava o inglês no navegador de cada teste e confere, numa spec própria, que a tela abre em português. Essa evidência vale a partir do merge da correção do e2e no web.
+
+## Registro do ensaio
+
+Em 15/12/2026 a preparação e o passo a passo foram seguidos do zero, em clones novos da branch `develop` dos dois repositórios. O ensaio foi feito pela IA, e não por uma pessoa independente.
+
+| Etapa | Resultado |
+|---|---|
+| `npm ci` | Gateway em 50 s e web em 25 s |
+| `.env` e `.dev.vars` | Criados a partir dos exemplos, com valores aleatórios novos e `PORT=3010`, porque a porta 3000 estava ocupada por outro projeto |
+| `prisma:generate` e `migrate deploy` | As 3 migrations aplicadas num banco novo |
+| `seed` | Os 4 usuários e os 3 orçamentos criados |
+| `dev`, `dev:functions` e `dev:web` | As portas 3010, 8788 e 5173 de pé em cerca de 25 s |
+| Passo a passo, 1 a 7 | Seguido com um Chrome automatizado. Os valores saíram iguais aos esperados: modelos, complexidades, motivos, custos, orçamento (R$ 0,49 de R$ 0,60), o `429`, o `404` sem resposta do modelo, a auditoria do Beta vazia e as 9 linhas da auditoria do Alfa |
+| `npm run evals` | 9 de 12 no roteamento e 2 de 6 na qualidade. A linha esperada neste documento estava desatualizada (0 de 5) e foi corrigida |
+
+**O que não foi ensaiado:**
+- **`docker compose up -d`:** já havia um PostgreSQL local em outra porta, então o banco novo foi criado nele. Este passo continua sem prova.
+- **Uma pessoa independente:** o passo a passo foi executado por script, e o tempo de uma pessoa não foi medido.
+- **O roteiro falado de 20 minutos:** não foi ensaiado.
 
 ## O que esta demonstração não cobre
 
