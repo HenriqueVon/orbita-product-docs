@@ -14,7 +14,7 @@ Este repositório reúne a especificação e os materiais de produto e arquitetu
 - [Matriz de rastreabilidade](MATRIZ-REQUISITOS.md) — requisito, verificação e evidência
 - [Arquitetura](ARQUITETURA.md) — componentes, integrações e evolução
 - [Fluxos do Office e Dev](FLUXOS.md) — casos de uso para os protótipos
-- [Evals](EVALS.md) — plano de avaliação de qualidade
+- [Evals](EVALS.md) — evals de roteamento e de qualidade, com o primeiro resultado
 - [Roadmap](ROADMAP.md) — evolução proposta em 12 meses
 - [Plano de quatro dias](PLANO-4-DIAS.md) — sequência de entrega sob o prazo informado
 - [Plano da demonstração](DEMO.md) — preparação e roteiro de 20 minutos
@@ -23,7 +23,7 @@ Este repositório reúne a especificação e os materiais de produto e arquitetu
 
 ## Estado
 
-Os documentos iniciais são uma proposta de especificação e precisam ser validados antes da implementação. Nenhum resultado de teste, eval ou funcionalidade é declarado como concluído sem evidência registrada.
+A solução está implementada nos repositórios de backend e frontend, e estes documentos registram o que foi construído, com a evidência de cada resultado. O que ficou de fora, e por quê, está em [Limitações e fora do escopo](SDD.md#10-limitações-e-fora-do-escopo). Nenhum resultado de teste, eval ou funcionalidade é declarado como concluído sem evidência registrada.
 
 ## Convenções e atualização obrigatória
 
@@ -41,4 +41,4 @@ A documentação, as mensagens de commit e os pull requests são escritos em por
 
 ## Executar a solução
 
-Consulte os README dos repositórios de backend e frontend para configuração e comandos. O procedimento integrado de demonstração será completado em [DEMO.md](DEMO.md) quando a implementação estiver disponível.
+Os README dos repositórios de backend e frontend trazem a configuração e os comandos de cada projeto. O procedimento integrado, do banco ao navegador, e o roteiro de 20 minutos estão em [DEMO.md](DEMO.md).

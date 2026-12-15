@@ -1,6 +1,6 @@
 # Arquitetura da Órbita
 
-**Estado: desenho inicial proposto.** Deve ser ajustado para refletir o código real depois que a SDD for validada e a implementação avançar.
+**Estado: atualizado conforme as fatias entregues** (o [plano](PLANO-4-DIAS.md) mostra quais). A CLI do Dev segue condicional, e o que o [roadmap](ROADMAP.md) descreve é evolução proposta, e não implementação. O que ficou de fora está em [Limitações e fora do escopo](SDD.md#10-limitações-e-fora-do-escopo).
 
 ## Contexto e componentes
 

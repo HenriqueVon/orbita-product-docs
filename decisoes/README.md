@@ -15,14 +15,15 @@ Este índice separa acordos explícitos de propostas ainda sujeitas a validaçã
 - Roteamento decidido pelo servidor a cada pedido, por um indicador simples de complexidade ([ADR-0003](ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)).
 - Dev com tela web e, se couber, uma CLI que revisa o `git diff` em stage ([ADR-0003](ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)).
 - Entrega organizada em fatias e três gates, com um PR por gate nos repositórios de código ([PLANO-4-DIAS](../PLANO-4-DIAS.md)).
+- Monólito modular em Express, TypeScript, Prisma e PostgreSQL baseado no template.
+- Modelos simulados determinísticos e custo inteiro, em centavos.
+- Office para resumo e Dev para revisão de código, ambos na tela web.
+- Política de orçamento fail-closed na ausência de configuração.
+- Política de reserva do orçamento por UPDATE condicional e timeout do adapter simulado.
 
 ## Propostas a validar
 
-- Monólito modular em Express, TypeScript, Prisma e PostgreSQL baseado no template.
-- Modelos simulados determinísticos e custo inteiro.
-- Office para resumo e Dev para revisão de código.
-- Política de orçamento fail-closed na ausência de configuração.
-- Política para reserva, timeout e custo incerto do provider.
+- Política para o custo incerto de um provider real. Não se aplica aqui, porque os adapters são simulados e não há provider real.
 
 ## ADRs
 
