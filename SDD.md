@@ -31,7 +31,7 @@ Construir uma fatia demonstrável da Órbita para mostrar um Gateway de IA com g
 - No Gateway, o tenant é o modelo `Tenant`, e cada usuário tem um único `tenantId`. As equipes (`Team`, `TeamMember`) pertencem ao tenant. A equipe é escolhida entre as do usuário; a API valida a participação e deriva o tenant do contexto autenticado.
 - Sessão: login por senha (Argon2id), refresh token com rotação e detecção de reuso, logout e logout-all, JWT de acesso validado localmente com consulta à sessão a cada pedido, rate limit de login e `GET /auth/me` nativo com o nome do usuário. Contrato esperado pelo BFF: `docs/API-CONTRACT.md` do `orbita-assistant-web`.
 - O roteamento é decidido pelo servidor a cada pedido, por um indicador simples de complexidade (tipo de tarefa e tamanho da entrada), com limiar em configuração. Os dois fluxos podem usar os dois modelos, e a resposta informa o modelo e o motivo ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)).
-- O Dev tem uma tela web e, se couber, uma CLI que revisa o `git diff` em stage e autentica direto no Gateway ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)).
+- O Dev tem uma tela web. A CLI que revisaria o `git diff` em stage ficou fora do escopo ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)).
 - Os custos simulados são valores inteiros em centavos. O aviso ocorre em 80% do limite mensal por equipe; pedidos que ultrapassariam 100% são bloqueados. Sem orçamento, a chamada é bloqueada.
 - A API reserva o custo estimado atomicamente antes do adapter. Em timeout do adapter simulado, a reserva é liberada sem custo. Provider real com cobrança incerta está fora do MVA e exige política de reconciliação própria.
 - O período mensal usa UTC.
@@ -51,7 +51,7 @@ Construir uma fatia demonstrável da Órbita para mostrar um Gateway de IA com g
 - Aviso ao atingir um limiar configurável.
 - Auditoria mínima sem armazenar prompt ou resposta por padrão.
 - Máscara de CPF/e-mail antes do adapter (implementada na S5).
-- Interface única com fluxo Office de resumo e fluxo Dev de revisão de código, ambos chamando a mesma API. CLI do Dev condicionada ao tempo.
+- Interface única com fluxo Office de resumo e fluxo Dev de revisão de código, ambos chamando a mesma API. Sem CLI do Dev.
 - Testes de autorização entre tenants, regra de roteamento, orçamento concorrente e auditoria; evals pequenos com conjunto e critérios explícitos.
 
 ### Fora do MVA
@@ -85,7 +85,7 @@ A auditoria é uma linha por pedido, os recusados inclusive: o que chega ao mode
 1. ~~Quais valores de custo simulados serão usados por modelo?~~ Resolvida na S2, em centavos inteiros: `orbita-lite` custa 2 mais 1 por 1.000 caracteres iniciados da entrada, e `orbita-pro` custa 10 mais 5 por 1.000 caracteres iniciados. Os valores estão no `orbita-gateway-api` (`MODELS`) e no seu `docs/DOMAIN.md` §3.2.
 2. ~~Quais roles/permissões serão mapeados para a consulta administrativa da auditoria?~~ Resolvida no [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md): campo `role` com `MEMBER` e `TENANT_ADMIN`.
 3. ~~A máscara CPF/e-mail será implementada dentro do prazo, sem comprometer Gateway, arquitetura e protótipos?~~ Respondida: implementada na S5, depois de fechados o G1 e o G2.
-4. Onde a CLI do Dev vive (pasta própria no `orbita-gateway-api`, por exemplo). Definir antes da fatia S7 do [plano](PLANO-4-DIAS.md). O limiar de complexidade do roteamento foi resolvido na S2: a complexidade é a base do tipo de tarefa (`classify` 1, `summarize` 1, `draft` 2, `review-code` 2) mais 1 a cada 1.000 caracteres da entrada, no máximo 3; a partir de 3 (variável `ROUTING_COMPLEXITY_THRESHOLD`) o pedido vai para o modelo avançado.
+4. A CLI do Dev ficou fora do escopo ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)), então a questão de onde ela viveria deixou de se aplicar. O limiar de complexidade do roteamento foi resolvido na S2: a complexidade é a base do tipo de tarefa (`classify` 1, `summarize` 1, `draft` 2, `review-code` 2) mais 1 a cada 1.000 caracteres da entrada, no máximo 3; a partir de 3 (variável `ROUTING_COMPLEXITY_THRESHOLD`) o pedido vai para o modelo avançado.
 5. O candidato informou que dispõe de quatro dias. O enunciado oficial prevê uma semana. Planejar conservadoramente para quatro dias e confirmar com recrutamento se necessário.
 
 ## 8. Critério de validação da especificação
@@ -102,7 +102,7 @@ As decisões de escopo e política acima foram aprovadas pelo candidato. Os valo
 | Roteamento | Regra simples, como custo contra complexidade | Por pedido, pelo tipo de tarefa e o tamanho da entrada | [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
 | Modelos | Podem ser simulados | Dois adapters simulados determinísticos; nenhum provider real | Seção 4 |
 | Evals | Dois conjuntos pequenos: a decisão de roteamento, executada, e a qualidade das respostas, com rubrica e sem notas | Sobre adapters simulados: avaliam a regra e a rubrica, não modelos reais | [EVALS](EVALS.md) |
-| Dev | Interface simples ou linha de comando | Tela web e CLI condicionada ao tempo | [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
+| Dev | Interface simples ou linha de comando | Tela web; a CLI ficou fora do escopo | [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
 | Máscara de CPF e e-mail | Desejável | Incluída na S5, com os limites da detecção documentados | Seção 3 |
 
 ## 10. Limitações e fora do escopo
@@ -115,7 +115,7 @@ Esta seção lista o que a solução não faz ou não prova hoje, com a fonte de
 |---|---|---|
 | Provider real | Nenhum modelo real é chamado; os custos são centavos fictícios | O desafio pede modelos simulados. Fonte: [DEMO](DEMO.md) |
 | Qualidade das respostas | Só os dois casos de privacidade recebem nota | O adapter simulado responde com uma frase fixa. Fonte: [EVALS](EVALS.md) |
-| CLI do Dev | Não implementada; o Dev funciona só pela tela web | Decisão da S7 (ver plano). Fonte: [PLANO-4-DIAS](PLANO-4-DIAS.md) |
+| CLI do Dev | Não implementada; o Dev funciona só pela tela web | Fora do escopo por decisão registrada: uma CLI seria um segundo chamador do Gateway, que tem uma API key única guardada só no BFF. Fonte: [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
 | Administração do orçamento | O limite por equipe vem do seed; não há API nem tela para alterá-lo | Roadmap, meses 2 a 3. Fonte: [ROADMAP](ROADMAP.md) |
 | Login social e MFA | Só e-mail e senha | Roadmap, meses 7 a 9. Fonte: [ROADMAP](ROADMAP.md) |
 | Vários tenants por usuário | Um usuário pertence a um tenant | Escolha do MVA. Fonte: SDD §9 |

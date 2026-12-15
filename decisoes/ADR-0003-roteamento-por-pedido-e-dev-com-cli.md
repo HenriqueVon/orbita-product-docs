@@ -9,9 +9,10 @@
 
 1. **O roteamento é decidido pelo servidor a cada pedido.** Um indicador simples de complexidade, calculado na API, escolhe entre o modelo econômico e o avançado. O indicador combina o tipo de tarefa e o tamanho da entrada. O limiar fica em configuração e seu valor concreto é definido junto às fixtures. O Office e o Dev podem usar os dois modelos. A resposta informa o modelo escolhido e o motivo da decisão, para que a demonstração mostre a regra agindo.
 2. **O tipo de tarefa e a equipe vêm do cliente, mas a API os valida.** O cliente nunca escolhe o modelo diretamente.
-3. **O protótipo do Dev tem duas formas.** A tela web, no mesmo frontend do Office, é a primeira e o plano B. Uma CLI que revisa o `git diff` em stage e chama o Gateway é o diferencial, condicionada ao tempo disponível.
+3. **O protótipo do Dev tem duas formas.** A tela web, no mesmo frontend do Office, é a primeira e o plano B. Uma CLI que revisa o `git diff` em stage e chama o Gateway é o diferencial, condicionada ao tempo disponível. *(Revisado no fechamento: a CLI ficou fora do escopo, ver o item 6.)*
 4. **A CLI autentica direto no Gateway**, com e-mail e senha pela mesma API de sessão, sem passar pelo BFF. O token fica na máquina do usuário, em um arquivo com permissão restrita. A proteção desse arquivo é uma limitação documentada do MVA.
 5. **Se não couber, a CLI fica fora do MVA**, registrada como evolução no roadmap, e o fluxo do Dev é demonstrado pela tela web.
+6. **Decisão do candidato (15/12/2026): a CLI fica fora.** O enunciado aceita "interface simples ou linha de comando", e o Dev já funciona pela tela. O motivo de fundo é de segurança: todas as rotas do Gateway exigem a API key, que hoje é uma só e fica guardada apenas no BFF ([SECURITY do Gateway](https://github.com/HenriqueVon/orbita-gateway-api/blob/develop/docs/SECURITY.md)). Uma CLI na máquina de quem desenvolve é um segundo chamador: ou receberia essa chave, o que a expõe, ou exigiria chaves por chamador, um trabalho novo no Gateway. A tabela de evolução da [arquitetura](../ARQUITETURA.md) já traz o primeiro chamador além do BFF como o sinal para chaves por chamador. O desenho do fluxo continua em [FLUXOS](../FLUXOS.md).
 
 ## Alternativas consideradas
 
