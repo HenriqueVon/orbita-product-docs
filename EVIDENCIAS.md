@@ -16,7 +16,7 @@ Lint e TypeScript passaram nos dois projetos. O build da web passou. Os evals s�
 
 Siga a [instalação](INSTALACAO.md) até abrir a web, sem enviar os pedidos da verificação rápida. Use um banco novo com os [usuários e orçamentos iniciais](INSTALACAO.md#usuários-e-orçamentos-da-demonstração). Repetir o seed mantém o consumo e a auditoria.
 
-Se já usa o banco local, escolha um nome de projeto Compose inédito. Por exemplo, use `docker compose -p orbita-evidencias up -d --wait` no passo do Gateway e `docker compose -p orbita-evidencias down` ao encerrar. Se precisar de outra porta, ajuste `DB_PORT` e as três URLs do banco antes de executar as migrações. O volume fica preservado ao encerrar.
+Se usar o Compose integrado, siga as [instruções de isolamento do banco](INSTALACAO.md#instalação-integrada-com-docker-compose). Na instalação manual, escolha um nome de projeto Compose inédito. Por exemplo, use `docker compose -p orbita-evidencias up -d --wait` no passo do Gateway e `docker compose -p orbita-evidencias down` ao encerrar. Se precisar de outra porta, ajuste `DB_PORT` e as três URLs do banco antes de executar as migrações. O volume fica preservado ao encerrar.
 
 | Passo | Ação | Resultado esperado |
 |---|---|---|
