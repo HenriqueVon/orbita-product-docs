@@ -1,6 +1,6 @@
 # Arquitetura da Órbita
 
-**Estado: atualizado conforme as fatias entregues** (o [plano](PLANO-4-DIAS.md) mostra quais). A CLI do Dev ficou fora do escopo ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)), e o que o [roadmap](ROADMAP.md) descreve é evolução proposta, e não implementação. O que ficou de fora está em [Limitações e fora do escopo](SDD.md#10-limitações-e-fora-do-escopo).
+A [matriz de requisitos](MATRIZ-REQUISITOS.md) identifica o que foi implementado e verificado em cada componente. A CLI do Dev ficou fora do escopo ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)), e o que o [roadmap](ROADMAP.md) descreve é evolução proposta, e não implementação. O que ficou de fora está em [Limitações e fora do escopo](SDD.md#10-limitações-e-fora-do-escopo).
 
 ## Visão completa: o que as três frentes compartilham
 
@@ -58,7 +58,7 @@ Caixas e setas tracejadas são evolução; o resto está construído e coberto p
 | Clientes | Compartilhada | Tenant, equipe e membro, criados pelo seed; o tenant vem sempre da sessão, e as chaves compostas `(id, tenant_id)` impedem relacionar registros de tenants diferentes | Cadastro de cliente e administração pelo `TENANT_ADMIN` |
 | Gateway | Compartilhada | Roteamento por tipo e tamanho, orçamento mensal por equipe com reserva atômica, máscara de CPF e e-mail e auditoria em que nenhuma linha é apagada e só um pedido `PENDING` pode ser concluído | Providers reais, políticas e limites por tenant |
 | Observabilidade | Compartilhada | Uma linha de log JSON por requisição (`http_request`) e por evento (`app_error`, `model_call_failed`, eventos de login e logout), com o request id. Os eventos de autenticação ficam só nesse log; a trilha de auditoria, que é dos pedidos de IA, guarda modelo e custo por usuário e equipe. Não há métricas, painéis nem alarmes | Métricas por tenant, alarmes e tracing |
-| Avaliação de qualidade | Compartilhada | `npm run evals` no Gateway, sobre os adapters simulados: 12 casos de roteamento, 2 de privacidade com nota e 4 de qualidade semântica com rubrica, mas sem nota ([EVALS](EVALS.md)) | Evals contínuos com provider real, por frente |
+| Avaliação de qualidade | Compartilhada | `npm run evals` usa o roteador, a máscara e os adapters do Gateway. São 12 casos de roteamento, oito de conteúdo e dois de privacidade ([EVALS](EVALS.md)). | Avaliação humana, casos de uso reais autorizados e comparação entre versões de provedores |
 | Office | Específica | Tela de resumo de texto ou documento ([FLUXOS](FLUXOS.md)) | Documentos maiores, conectores e outros fluxos |
 | Dev | Específica | Tela de revisão de trecho de código; a CLI ficou fora do escopo ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)) | Integração com repositório e PR, e agentes, que pedem execução assíncrona |
 | Gateway, como frente | Específica | Tela de auditoria do tenant, só para o `TENANT_ADMIN`; o saldo das equipes aparece nas telas do Office e do Dev | Administração de orçamento e políticas, com histórico ([roadmap](ROADMAP.md), meses 2–3) |
@@ -102,7 +102,7 @@ O Office e o Dev compartilham identidade, Gateway, políticas, persistência, ob
 - **PostgreSQL e Prisma:** simplificam integridade relacional e oferecem transações/locks para orçamento. A prova de concorrência precisa usar banco real.
 - **Modelos simulados:** tornam custo e resultado repetíveis e eliminam dependência externa na apresentação. Não provam qualidade de provider real, latência ou preço de mercado.
 - **BFF:** mantém tokens fora do JavaScript e aproveita a estrutura existente. Acrescenta processo e configuração local.
-- **Idioma da interface:** o Órbita Web abre sempre em português, sem olhar o idioma do navegador, e mantém o inglês como escolha no seletor. O motivo do roteamento e a resposta simulada saem do Gateway já em português e a tela os mostra como chegam; um provider real exigiria decidir a língua da resposta.
+- **Idioma da interface:** o Órbita Web abre sempre em português, sem olhar o idioma do navegador, e mantém o inglês como escolha no seletor. A tela mostra a saída como recebida. As mensagens do Gateway são em português e as frases extraídas conservam o idioma da entrada.
 - **Autenticação integrada ao Gateway** ([ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md)): um serviço e um banco só, sem chamada de rede por pedido, mas a identidade fica acoplada ao Gateway. Sinais para extraí-la como serviço: um segundo consumidor, SSO corporativo exigido por cliente ou necessidade de disponibilidade independente. Login social e MFA ficam fora da primeira fatia.
 
 ## Evolução de 1 para 20 clientes
@@ -126,5 +126,7 @@ O MVA foi deixado simples de propósito: um cliente interno, dois tenants de dem
 **Ordem.** A observabilidade vem primeiro porque é ela que torna os outros sinais visíveis. Isolamento, cadastro de clientes e SSO vêm antes do segundo cliente externo, porque a falta de cada um bloqueia a venda ou cria um risco que não se corrige depois. Os demais esperam o sinal: fazê-los antes custaria tempo de um time pequeno sem resolver um problema real. A sequência por fase está no [roadmap](ROADMAP.md).
 
 ## Diagramas complementares
+
+O [ADR-0004](decisoes/ADR-0004-simuladores-deterministicos-com-avaliacao-de-qualidade.md) detalha a simulação local. O Office seleciona frases mascaradas, monta rascunhos e identifica intenções. O Dev carrega o parser do TypeScript sob demanda para percorrer a árvore sintática de um trecho em memória. O aumento do pacote e o tempo do primeiro carregamento são custos dessa decisão. As políticas de identidade, orçamento e auditoria ficam no Gateway.
 
 O fluxo de produto está em [FLUXOS.md](FLUXOS.md). O orçamento concorrente usa um UPDATE condicional por equipe e mês, e o timeout do adapter simulado devolve a reserva (ADR 0008 do `orbita-gateway-api` e [SDD](SDD.md)).

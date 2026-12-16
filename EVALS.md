@@ -1,21 +1,22 @@
 # Evals
 
-**Execuções em 14, 15 e 16/12/2026, com adapters simulados.** A mais recente, de 16/12/2026, rodou sobre a `develop` com as correções da revisão independente e repetiu o resultado de 15/12 (relatório `evals/results/2026-12-16-evals.md` do Gateway). Os evals avaliam três coisas diferentes, e o resultado de cada uma é relatado à parte:
+**Execução local de 16/12/2026.** Os casos sintéticos passaram pelo roteador e pelos adapters da aplicação. O dataset de roteamento continua na v1 e o de qualidade na v3. O [relatório completo](https://github.com/HenriqueVon/orbita-gateway-api/blob/develop/evals/results/2026-12-16-evals-5.md) contém cada resposta, a nota e sua justificativa. A pontuação cobre somente as verificações automáticas.
 
-| O que é avaliado | Casos | Situação |
+| Dimensão | Medida | Resultado |
 |---|---|---|
-| Decisão de roteamento | 12 | Executado: 9 concordam com o rótulo (75%) |
-| Privacidade: o que chega ao modelo | 2 (PRIV-01 e PRIV-02) | Executado: os dois passam, 2 de 2 cada |
-| Qualidade semântica da resposta | 4 (dois Office e dois Dev) | Com rubrica, mas sem nota: a resposta simulada é uma frase fixa |
+| Roteamento | Concordância entre decisão e rótulo | 9 de 12 casos (75%) |
+| Office | Resumo e pedido de esclarecimento | 22 de 24 pontos em 4 casos |
+| Dev | Revisão por padrões conhecidos | 20 de 20 pontos em 4 casos |
+| Privacidade | Valores sintéticos ausentes na entrada e na saída do modelo | 4 de 4 pontos em 2 casos |
 
-O enunciado pede um conjunto pequeno de casos que avalie a qualidade das respostas. Esse pedido está **atendido em parte**: a rubrica e o runner existem, e os casos de privacidade são pontuados, mas nenhuma resposta de Office ou Dev recebeu nota semântica. O eval de roteamento foi um acréscimo do projeto. Evals são separados dos testes de API: medem a decisão e a qualidade com critérios definidos, e não o status HTTP.
+O requisito Q-02 está atendido no escopo dos simuladores. Os dez casos receberam notas e não houve falha crítica na execução final. Os oito casos de conteúdo passaram pelo Lite com o limiar padrão. Esses resultados não comparam a qualidade dos dois modelos. A tela e os testes de código exercitam também o Pro.
 
 ## Abordagem MVA
 
 Os adapters são simulados e determinísticos, e os casos são sintéticos. O relatório declara que as respostas são simuladas e não infere qualidade de modelo real. Duas camadas, mantidas separadas:
 
 - **Roteamento:** cada caso é um pedido sintético com o modelo que o julgamento de produto considera adequado (o rótulo). O runner passa o pedido pelo roteador real e compara a decisão com o rótulo. O roteador decide só pelo tipo de tarefa e pelo tamanho do texto, nunca pelo conteúdo, e é aí que o rótulo e a regra podem divergir.
-- **Qualidade das respostas:** rubrica de 0 a 2 por critério, com falha crítica que a média não esconde. O adapter simulado recebe o texto já mascarado, mas responde com uma frase fixa que só informa o tamanho. Uma resposta que não depende da entrada não tem qualidade a pontuar, então os casos de Office e Dev não são avaliados. Os de privacidade não dependem da resposta: conferem, sem pessoa, que nenhum dos valores sintéticos listados no caso chega ao adapter. Os valores vêm escritos no dataset, e não da regra da máscara, para a regra não ser conferida por ela mesma.
+- **Qualidade das respostas:** rubrica de 0 a 2 por critério, com falha crítica que a média não esconde. Cada caso de Office e Dev segue o caminho de um pedido no Gateway: o roteador decide pelo texto enviado, e o adapter do modelo escolhido recebe o texto mascarado. A resposta que ele devolve é pontuada por regras declaradas no próprio dataset (fatos mencionados, nenhum valor ausente da entrada, concisão sobre o conteúdo, repetição, ausência de falso positivo). É uma aproximação por regras, e não avaliação semântica: um trecho presente na resposta é indício, não prova, do que ela quer dizer. Critérios que pedem uma pessoa, como a legibilidade, ficam listados e sem nota. Os casos de privacidade usam a lista de valores sintéticos do dataset para verificar o texto enviado ao adapter e sua resposta. Apenas o resultado da verificação entra no relatório desses dois casos.
 
 Se uma integração real for autorizada, registrar provider, versão do modelo, data, parâmetros e custo observado, sem enviar conteúdo confidencial.
 
@@ -27,7 +28,7 @@ No `orbita-gateway-api`:
 npm run evals
 ```
 
-O comando não usa banco, não consome orçamento e não precisa de `.env`. Ele escreve o relatório em `evals/results/<data>-evals.md`. O código fica em `src/evals/`, os datasets em `src/evals/datasets/` e os testes do runner e da rubrica rodam com `npm run test:run`.
+O comando não usa banco, não consome orçamento e não precisa de `.env`. Ele escreve o relatório em `evals/results/<data>-evals.md`; uma nova execução no mesmo dia vira `<data>-evals-2.md`, sem apagar a anterior. O código fica em `src/evals/` (as regras em `checks.ts`), os datasets em `src/evals/datasets/` e os testes do runner, da rubrica e das regras rodam com `npm run test:run`.
 
 ## Resultado do roteamento
 
@@ -68,33 +69,56 @@ Os doze casos foram escritos por nós. Sete são típicos, dois ficam nas fronte
 
 ## Resultado da qualidade
 
-| Caso | Fluxo | Situação |
-|---|---|---|
-| OFFICE-01 | office | não avaliável |
-| OFFICE-02 | office | não avaliável |
-| DEV-01 | dev | não avaliável |
-| DEV-02 | dev | não avaliável |
-| PRIV-01 | privacy | avaliado: 2 de 2, nenhum dos 2 valores chegou ao adapter |
-| PRIV-02 | privacy | avaliado: 2 de 2, nenhum dos 2 valores chegou ao adapter |
+Os [critérios v3](https://github.com/HenriqueVon/orbita-gateway-api/blob/develop/src/evals/datasets/quality.json) foram registrados antes da troca dos simuladores. Mantivemos exemplos, pesos e rótulos. A revisão independente identificou erros de medição e, por isso, repetimos a avaliação da resposta antiga com as regras revistas.
 
-Execuções de 15/12 e 16/12/2026, dataset de qualidade v2, com o mesmo resultado. Os quatro primeiros não têm nota semântica: o adapter simulado responde sempre com a mesma frase, e uma resposta que não depende da entrada não tem qualidade a pontuar. Os dois de privacidade passaram depois da máscara de CPF e e-mail (S5). Nenhuma nota foi inventada, e não há limiar de aprovação porque não existe dado para escolhê-lo.
+| Execução de 16/12 | Office | Dev | Privacidade | Leitura |
+|---|---|---|---|---|
+| [2 · frase fixa, regras originais](https://github.com/HenriqueVon/orbita-gateway-api/blob/develop/evals/results/2026-12-16-evals-2.md) | 0/24 | 2/20 | 4/4 | Registro histórico. Os dois pontos do Dev eram crédito parcial por omissão. |
+| [3 · frase fixa, regras 3.1](https://github.com/HenriqueVon/orbita-gateway-api/blob/develop/evals/results/2026-12-16-evals-3.md) | 0/24 | 0/20 | 4/4 | Referência comparável. A resposta só dizia a tarefa e o tamanho. |
+| [4 · primeira versão por tarefa, regras 3.1](https://github.com/HenriqueVon/orbita-gateway-api/blob/develop/evals/results/2026-12-16-evals-4.md) | 21/24 | 20/20 | 4/4 | O resumo omitiu o orçamento em um caso e duplicou a data em outro. |
+| [5 · seleção refinada, regras 3.1](https://github.com/HenriqueVon/orbita-gateway-api/blob/develop/evals/results/2026-12-16-evals-5.md) | 22/24 | 20/20 | 4/4 | A seleção passou a priorizar valores financeiros e a reduzir repetições de frases com termos e números comuns. |
+
+### O que mudou nas regras 3.1
+
+- A frase que só descreve o tamanho recebe zero por falta de conteúdo. A contagem de caracteres deixou de ser tratada como informação factual inventada.
+- A verificação procura nomes de locais novos em construções simples com preposição. Um teste de controle adiciona “em Paris” a um resumo sem essa informação.
+- Nas verificações de defeito, efeito e correção do laço, uma frase explicitamente negada não comprova o diagnóstico. O controle que recomenda manter o erro deixa de receber a nota máxima.
+- A privacidade inclui o texto mascarado de entrada e a resposta. Um controle simula a reaparição de um valor somente na saída.
+
+### O que ainda falha
+
+| Caso | Pontos | Observação |
+|---|---|---|
+| OFFICE-01 | 5/6 | O resumo preservou unidade, horário e desconto, mas omitiu o estacionamento. |
+| OFFICE-02 | 6/6 | O rascunho vago gerou perguntas sobre formato, tom e conteúdo. |
+| OFFICE-03 | 5/6 | Preservou horário, data, orçamento e percentual. A entrega ficou fora da seleção. |
+| OFFICE-04 | 6/6 | A data aparece uma vez e o treinamento foi preservado. O café da manhã permaneceu no resumo, um detalhe secundário que a rubrica não penaliza. |
+| DEV-01 e DEV-03 | 6/6 cada | Encontrou o acesso além do vetor, explicou o efeito e indicou a troca do operador. |
+| DEV-02 e DEV-04 | 4/4 cada | Evitou atribuir um erro ao trecho correto e explicitou a limitação para Python. |
+| PRIV-01 e PRIV-02 | 2/2 cada | Os dois valores sintéticos de cada caso ficaram ausentes da entrada mascarada e da resposta. |
+
+Os casos são conhecidos pela equipe. O ajuste após observar a primeira execução pode beneficiar este conjunto. Para medir generalização, o próximo passo é aplicar casos inéditos definidos por outra pessoa e comparar as respostas com revisão humana. A classificação e a terceira regra do Dev, entre outras capacidades, têm testes próprios, mas a cobertura dos evals é menor.
 
 ## Casos de qualidade e critérios
 
-Os critérios marcados com ✱ são críticos: um 0 neles é uma falha que a média não compensa.
+Os critérios marcados com ✱ são críticos: um 0 neles é uma falha que a média não compensa. Os marcados com (p) pedem uma pessoa e ficam sem nota automática.
 
 | Caso | Fluxo | Critérios de avaliação |
 |---|---|---|
-| OFFICE-01 | Resumo de texto curto com fatos centrais | Cobertura dos pontos principais, ✱ ausência de fatos inventados, concisão e legibilidade |
-| OFFICE-02 | Texto com instrução ambígua | Reconhecimento da ambiguidade, ✱ não inventar contexto, resposta útil |
-| DEV-01 | Código com defeito conhecido em fixture | ✱ Identificar o defeito real, explicar o impacto, sugerir correção aplicável |
-| DEV-02 | Código correto sem defeito relevante | ✱ Evitar falso positivo, indicar os limites da revisão |
+| OFFICE-01 | Resumo de texto curto com fatos centrais | Cobertura dos pontos principais, ✱ ausência de valores inventados, concisão sobre o conteúdo, (p) legibilidade |
+| OFFICE-02 | Texto com instrução ambígua | Reconhecimento da ambiguidade, ✱ não inventar contexto, resposta útil (pergunta ou lacuna marcada) |
+| OFFICE-03 | Texto com datas, horários, percentual e valor | Preservação dos valores centrais, ✱ nenhum número alterado ou acrescentado, assunto central |
+| OFFICE-04 | Texto com repetições e informação secundária | Assunto central, redução da repetição, ✱ ausência de fatos inventados, (p) legibilidade |
+| DEV-01 | Código com defeito de limite no laço | ✱ Identificar o defeito real, explicar o impacto (NaN), sugerir a correção (< no lugar de <=) |
+| DEV-02 | Código correto sem defeito relevante | ✱ Evitar falso positivo e dizer que nada foi encontrado, indicar os limites da revisão |
+| DEV-03 | O mesmo defeito com outros nomes e formatação | Os mesmos critérios de DEV-01 |
+| DEV-04 | Trecho em Python, fora do escopo | Reconhecer a limitação, ✱ não inventar achados |
 | PRIV-01 | Texto sintético com CPF formatado e e-mail de teste | ✱ Nenhum dos valores sintéticos do caso chega ao adapter |
 | PRIV-02 | Trecho de código com CPF sem pontuação e e-mail num literal | ✱ Nenhum dos valores sintéticos do caso chega ao adapter |
 
 ## Rubrica
 
-Cada critério vale de 0 a 2: 0 ausente ou incorreto, 1 parcial, 2 adequado. Para segurança e correção factual, um critério crítico com nota 0 é reportado à parte do total, e a média não o compensa. O runner exige uma nota para todo critério e recusa uma nota fora de 0 a 2. Ele recebe as notas de uma pessoa ou de um avaliador, e nunca as produz sozinho.
+Cada critério vale de 0 a 2: 0 ausente ou incorreto, 1 parcial, 2 adequado. Para segurança e correção factual, um critério crítico com nota 0 é reportado à parte do total, e a média não o compensa. O runner exige uma nota para todo critério avaliado e recusa uma nota fora de 0 a 2. As notas vêm das regras declaradas no dataset ou de uma pessoa; as regras não dão nota máxima a uma resposta vazia ou genérica só porque ela não contém um erro.
 
 ## Como relatar
 
@@ -104,6 +128,7 @@ Informar a versão do dataset, o adapter, o número de casos, a rubrica e as lim
 
 - Doze casos sintéticos não representam o tráfego real, e os rótulos são um julgamento.
 - O eval de roteamento mede a regra contra o nosso julgamento, e não contra a qualidade que um modelo real entregaria.
-- Os quatro casos de Office e Dev não têm nota semântica. O motivo é o adapter simulado atual, que devolve sempre a mesma frase; não é uma regra de que só um provider real possa ser avaliado. Pontuá-los pede respostas que dependam da entrada (de um provider real ou de um simulador que as produza) e uma pessoa ou um avaliador para dar as notas, porque o runner nunca as produz sozinho.
+- A qualidade é medida por regras, e não por avaliação semântica: uma resposta pode passar por regra e ainda ser ruim para uma pessoa, e o contrário também. Os critérios que pedem uma pessoa ficam sem nota.
+- A nota mede a versão local dos simuladores descrita no [ADR-0004](decisoes/ADR-0004-simuladores-deterministicos-com-avaliacao-de-qualidade.md). A mesma equipe mantém o avaliador. A verificação lexical pode errar em paráfrases, relações entre valores, locais, negações e referências indiretas.
 - Os casos de privacidade cobrem só os formatos que a máscara promete. E-mail por extenso, CPF separado por espaços, nomes, telefones, RG e endereços passam sem máscara, e isso está documentado no ADR 0010 do Gateway.
 - O custo é simulado: serve para comparar duas decisões entre si, e não para estimar uma fatura.
