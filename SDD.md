@@ -1,6 +1,6 @@
 # Especificação de design de software (SDD)
 
-**Estado: proposta inicial para validação.** O enunciado oficial é a fonte dos requisitos. As decisões técnicas abaixo são propostas, exceto quando identificadas como acordadas.
+**Estado: especificação aprovada pelo candidato e implementada.** O enunciado oficial é a fonte dos requisitos. Este documento registra as decisões e o que foi construído; o que ficou de fora está na seção 10.
 
 ## 1. Objetivo
 
@@ -24,7 +24,7 @@ Construir uma fatia demonstrável da Órbita para mostrar um Gateway de IA com g
 - Office e Dev começam no mesmo projeto frontend.
 - A autenticação fica dentro do backend do Gateway ([ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md)).
 - O MVA deve priorizar login por senha, sessão e validação de acesso. Login social e MFA ficam para o roadmap.
-- Claude Code será usado pelo candidato para alterar o código. O uso de IA será registrado de forma factual.
+- Claude Code foi usado pelo candidato para alterar o código. O uso de IA é registrado de forma factual no [USO-DE-IA](USO-DE-IA.md).
 - Mudanças de backend/frontend que alterem comportamento ou decisões exigem atualização correspondente neste repositório.
 - Fluxo de trabalho Git com `main` e `develop` protegidas por PR quando a plataforma permitir. Hooks locais servem de salvaguarda, sem garantia contra bypass.
 - No MVA, cada usuário pertence a um único tenant. Usuários, equipes, orçamentos e auditoria são isolados por tenant. Essa é uma escolha de escopo simples coerente com o requisito de dois tenants, e não uma regra explicitamente detalhada no enunciado.
@@ -86,7 +86,7 @@ A auditoria é uma linha por pedido, os recusados inclusive: o que chega ao mode
 2. ~~Quais roles/permissões serão mapeados para a consulta administrativa da auditoria?~~ Resolvida no [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md): campo `role` com `MEMBER` e `TENANT_ADMIN`.
 3. ~~A máscara CPF/e-mail será implementada dentro do prazo, sem comprometer Gateway, arquitetura e protótipos?~~ Respondida: implementada na S5, depois de fechados o G1 e o G2.
 4. A CLI do Dev ficou fora do escopo ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)), então a questão de onde ela viveria deixou de se aplicar. O limiar de complexidade do roteamento foi resolvido na S2: a complexidade é a base do tipo de tarefa (`classify` 1, `summarize` 1, `draft` 2, `review-code` 2) mais 1 a cada 1.000 caracteres da entrada, no máximo 3; a partir de 3 (variável `ROUTING_COMPLEXITY_THRESHOLD`) o pedido vai para o modelo avançado.
-5. O candidato informou que dispõe de quatro dias. O enunciado oficial prevê uma semana. Planejar conservadoramente para quatro dias e confirmar com recrutamento se necessário.
+5. ~~Qual é o prazo disponível?~~ Resolvida: o candidato dispôs de cinco dias, contra uma semana no enunciado oficial. O [plano](PLANO-4-DIAS.md) foi desenhado para quatro dias.
 
 ## 8. Critério de validação da especificação
 
@@ -96,12 +96,12 @@ As decisões de escopo e política acima foram aprovadas pelo candidato. Os valo
 
 | Tema | Enunciado | Decidido aqui | Registro |
 |---|---|---|---|
-| Prazo | Uma semana | Planejado para quatro dias, a confirmar com o recrutamento | [PLANO-4-DIAS](PLANO-4-DIAS.md) |
+| Prazo | Uma semana | Cinco dias de prazo efetivo; o plano foi desenhado para quatro | [PLANO-4-DIAS](PLANO-4-DIAS.md) |
 | Tenancy | Dois tenants com dados isolados; não define quantos tenants por usuário | Um usuário por tenant | [ADR-0001](decisoes/ADR-0001-politicas-do-mva.md), [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md) |
 | Autenticação | Não especificada | Dentro do Gateway, por senha e sessão; sem login social nem MFA | [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md) |
 | Roteamento | Regra simples, como custo contra complexidade | Por pedido, pelo tipo de tarefa e o tamanho da entrada | [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
 | Modelos | Podem ser simulados | Dois adapters simulados determinísticos; nenhum provider real | Seção 4 |
-| Evals | Dois conjuntos pequenos: a decisão de roteamento, executada, e a qualidade das respostas, com rubrica e sem notas | Sobre adapters simulados: avaliam a regra e a rubrica, não modelos reais | [EVALS](EVALS.md) |
+| Evals | Dois conjuntos pequenos: a decisão de roteamento, executada, e a qualidade das respostas, com rubrica; só os casos de privacidade recebem nota | Sobre adapters simulados: avaliam a regra e a rubrica, não modelos reais | [EVALS](EVALS.md) |
 | Dev | Interface simples ou linha de comando | Tela web; a CLI ficou fora do escopo | [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
 | Máscara de CPF e e-mail | Desejável | Incluída na S5, com os limites da detecção documentados | Seção 3 |
 
@@ -134,4 +134,4 @@ Esta seção lista o que a solução não faz ou não prova hoje, com a fonte de
 - **Largura de celular:** conferida na Auditoria e no resultado do Office. As demais telas não foram conferidas nessa largura. Fonte: [DEMO](DEMO.md).
 - **Navegadores:** o e2e roda no Chrome. O Firefox é opcional (`E2E_FIREFOX=1`) e não foi rodado; o WebKit não é coberto, porque o Safari não guarda cookie `Secure` em `http://localhost`.
 - **Repetição:** a demonstração não se repete no mesmo banco, porque o orçamento consumido e a auditoria não se desfazem. Para repetir, criar um banco novo. Fonte: [DEMO](DEMO.md).
-- **Prazo:** planejado para quatro dias, contra uma semana no enunciado. Fonte: SDD §7 e §9.
+- **Prazo:** cinco dias de prazo efetivo, contra uma semana no enunciado; o plano foi desenhado para quatro. Fonte: SDD §7 e §9.

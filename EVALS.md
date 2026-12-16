@@ -1,4 +1,4 @@
-# Evals de qualidade
+# Evals
 
 **Primeira execução em 14/12/2026 e segunda em 15/12/2026, com adapters simulados.** O eval de roteamento mede a decisão que o Gateway toma, e é determinístico. O eval de qualidade tem rubrica e runner: os casos de privacidade passam, e os de Office e Dev seguem sem nota, pelo motivo abaixo. Evals são separados dos testes de API: medem a decisão e a qualidade com critérios definidos, e não o status HTTP.
 
