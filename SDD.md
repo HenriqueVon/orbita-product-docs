@@ -115,7 +115,7 @@ Esta seção lista o que a solução não faz ou não prova hoje, com a fonte de
 |---|---|---|
 | Provider real | Nenhum modelo real é chamado; os custos são centavos fictícios | O desafio pede modelos simulados. Fonte: [DEMO](DEMO.md) |
 | Qualidade das respostas | Só os dois casos de privacidade recebem nota | O adapter simulado responde com uma frase fixa. Fonte: [EVALS](EVALS.md) |
-| CLI do Dev | Não implementada; o Dev funciona só pela tela web | Fora do escopo por decisão registrada: uma CLI seria um segundo chamador do Gateway, que tem uma API key única guardada só no BFF. Fonte: [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
+| CLI do Dev | Não implementada; o Dev funciona só pela tela web | Fora do escopo por decisão registrada: uma CLI seria um segundo chamador do Gateway, que tem uma API key única guardada só no BFF. Evolução possível no roadmap, meses 4 a 6, com as chaves por chamador. Fonte: [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) e [ROADMAP](ROADMAP.md) |
 | Administração do orçamento | O limite por equipe vem do seed; não há API nem tela para alterá-lo | Roadmap, meses 2 a 3. Fonte: [ROADMAP](ROADMAP.md) |
 | Login social e MFA | Só e-mail e senha | Roadmap, meses 7 a 9. Fonte: [ROADMAP](ROADMAP.md) |
 | Vários tenants por usuário | Um usuário pertence a um tenant | Escolha do MVA. Fonte: SDD §9 |
