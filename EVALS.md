@@ -1,6 +1,14 @@
 # Evals
 
-**Primeira execução em 14/12/2026 e segunda em 15/12/2026, com adapters simulados.** O eval de roteamento mede a decisão que o Gateway toma, e é determinístico. O eval de qualidade tem rubrica e runner: os casos de privacidade passam, e os de Office e Dev seguem sem nota, pelo motivo abaixo. Evals são separados dos testes de API: medem a decisão e a qualidade com critérios definidos, e não o status HTTP.
+**Primeira execução em 14/12/2026 e segunda em 15/12/2026, com adapters simulados.** Os evals avaliam três coisas diferentes, e o resultado de cada uma é relatado à parte:
+
+| O que é avaliado | Casos | Situação |
+|---|---|---|
+| Decisão de roteamento | 12 | Executado: 9 concordam com o rótulo (75%) |
+| Privacidade: o que chega ao modelo | 2 (PRIV-01 e PRIV-02) | Executado: os dois passam, 2 de 2 cada |
+| Qualidade semântica da resposta | 4 (dois Office e dois Dev) | Com rubrica, mas sem nota: a resposta simulada é uma frase fixa |
+
+O enunciado pede um conjunto pequeno de casos que avalie a qualidade das respostas. Esse pedido está **atendido em parte**: a rubrica e o runner existem, e os casos de privacidade são pontuados, mas nenhuma resposta de Office ou Dev recebeu nota semântica. O eval de roteamento foi um acréscimo do projeto. Evals são separados dos testes de API: medem a decisão e a qualidade com critérios definidos, e não o status HTTP.
 
 ## Abordagem MVA
 
@@ -69,7 +77,7 @@ Os doze casos foram escritos por nós. Sete são típicos, dois ficam nas fronte
 | PRIV-01 | privacy | avaliado: 2 de 2, nenhum dos 2 valores chegou ao adapter |
 | PRIV-02 | privacy | avaliado: 2 de 2, nenhum dos 2 valores chegou ao adapter |
 
-Execução de 15/12/2026, dataset de qualidade v2. Os quatro primeiros não têm resposta a pontuar: o adapter simulado responde sempre com a mesma frase. Os dois de privacidade passaram depois da máscara de CPF e e-mail (S5). Nenhuma nota foi inventada, e não há limiar de aprovação porque não existe dado para escolhê-lo.
+Execução de 15/12/2026, dataset de qualidade v2. Os quatro primeiros não têm nota semântica: o adapter simulado responde sempre com a mesma frase, e uma resposta que não depende da entrada não tem qualidade a pontuar. Os dois de privacidade passaram depois da máscara de CPF e e-mail (S5). Nenhuma nota foi inventada, e não há limiar de aprovação porque não existe dado para escolhê-lo.
 
 ## Casos de qualidade e critérios
 
@@ -96,6 +104,6 @@ Informar a versão do dataset, o adapter, o número de casos, a rubrica e as lim
 
 - Doze casos sintéticos não representam o tráfego real, e os rótulos são um julgamento.
 - O eval de roteamento mede a regra contra o nosso julgamento, e não contra a qualidade que um modelo real entregaria.
-- Não há eval de qualidade de resposta enquanto não houver um provider real e um avaliador.
+- Os quatro casos de Office e Dev não têm nota semântica. O motivo é o adapter simulado atual, que devolve sempre a mesma frase; não é uma regra de que só um provider real possa ser avaliado. Pontuá-los pede respostas que dependam da entrada (de um provider real ou de um simulador que as produza) e uma pessoa ou um avaliador para dar as notas, porque o runner nunca as produz sozinho.
 - Os casos de privacidade cobrem só os formatos que a máscara promete. E-mail por extenso, CPF separado por espaços, nomes, telefones, RG e endereços passam sem máscara, e isso está documentado no ADR 0010 do Gateway.
 - O custo é simulado: serve para comparar duas decisões entre si, e não para estimar uma fatura.

@@ -16,3 +16,14 @@ Roadmap hipotético para discutir a evolução da plataforma. Não representa co
 - Login social e MFA entram quando risco, demanda de clientes ou política de segurança justificarem; não são parte do MVA acordado.
 - Extrair módulos para serviços separados somente com sinais de escala, ownership ou disponibilidade independente.
 - Roadmap deve registrar por fase entregas e exclusões reais e revisar a ordem diante de novos dados.
+
+## Exemplos de mudança de ordem
+
+Decisões ilustrativas, para mostrar como os sinais acima mudariam a sequência. Nenhuma delas aconteceu; são hipóteses de discussão.
+
+| Se acontecer | O que muda | O que é adiado |
+|---|---|---|
+| O cliente do piloto exige SSO para assinar | SSO corporativo sai dos meses 7–9 e entra no piloto (meses 2–3) | A CLI do Dev e os evals contínuos, que nenhum cliente está pedindo |
+| O Dev, com provider real, deixa passar defeitos críticos que um revisor humano acha | Prioridade para qualidade: dataset de revisão com defeitos conhecidos, evals contínuos e revisão da regra de roteamento antes de ampliar o uso | Novos fluxos do Office e conectores de documentos |
+| Um tenant passa a ocupar boa parte do throttle global e os outros recebem `429` | Rate limit e cota por tenant saem dos meses 7–9 e vêm para o próximo ciclo | Billing e relatórios, que dependem de uso estável |
+| Um contrato exige isolamento físico ou residência de dados | Banco ou schema por cliente para esse cliente, com Row Level Security para os demais | Extração de serviços, que não resolve esse requisito |

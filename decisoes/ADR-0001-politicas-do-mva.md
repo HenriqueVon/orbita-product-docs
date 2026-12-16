@@ -13,12 +13,12 @@
 5. O custo estimado é reservado atomicamente antes de chamar o adapter. Para timeout de adapter simulado, a reserva é liberada sem custo. A incerteza de cobrança de providers reais fica fora do MVA e deverá receber política específica antes de integração real.
 6. A auditoria registra tenant, equipe, usuário, instante UTC, modelo, custo e status/resultado, sem persistir prompt ou resposta. A leitura é restrita ao tenant e a perfis administrativos autorizados.
 7. Mascaramento de CPF/e-mail é desejável e será incluído se o prazo permitir sem comprometer os requisitos obrigatórios. Sua verificação inspeciona o payload entregue ao adapter e usa valores sintéticos. Limitações da detecção serão documentadas.
-8. Evals começam com quatro casos sintéticos, dois para Office e dois para Dev, avaliados quanto a correção, utilidade e invenção de fatos. Evals de adapters simulados não serão apresentados como medição de modelos reais.
+8. *(Ampliado na S8: um conjunto de roteamento com 12 casos e dois casos de privacidade, ver o [EVALS](../EVALS.md).)* Evals começam com quatro casos sintéticos, dois para Office e dois para Dev, avaliados quanto a correção, utilidade e invenção de fatos. Evals de adapters simulados não serão apresentados como medição de modelos reais.
 
 ## Consequências
 
 - O desenho é simples, reprodutível e cobre os cenários centrais do desafio.
-- A decisão de um usuário por tenant é uma simplificação do MVA, não uma restrição definitiva do produto.
-- Valores concretos de custo e mapeamento de permissões ainda precisam ser definidos nas fixtures/configuração.
+- A decisão de cada usuário pertencer a um único tenant é uma simplificação do MVA, não uma restrição definitiva do produto. Um tenant pode ter vários usuários.
+- Valores concretos de custo e mapeamento de permissões ainda precisam ser definidos nas fixtures/configuração. *(Resolvido: as permissões no [ADR-0002](ADR-0002-autenticacao-no-gateway.md), com o `role`, e os custos na S2, como constantes no código do Gateway; ver o [SDD](../SDD.md) §7.)*
 - O tratamento de timeout simulado não prova como um provider real cobra ou reconcilia chamadas incertas.
 - A máscara não equivale a anonimização completa nem a uma solução geral de prevenção de perda de dados.
