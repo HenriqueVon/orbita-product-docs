@@ -1,6 +1,6 @@
 # ADR-0004 — Simuladores determinísticos com avaliação de qualidade das respostas
 
-- **Estado:** aprovado pelo candidato; **implementação pendente**, planejada como a primeira evolução depois da entrega
+- **Estado:** aprovado pelo candidato. **Item 6 (evals v3) implementado em 16/12/2026; itens 2 a 5 (simuladores) pendentes**, planejados como a primeira evolução depois da entrega
 - **Data:** 16/12/2026
 - **Contexto:** o enunciado permite modelos simulados e pede "um conjunto pequeno de casos que avalie a qualidade das respostas (evals)". A revisão independente de 16/12/2026 apontou que os dois adapters simulados devolvem uma frase genérica, com o modelo, o tipo de tarefa e a quantidade de caracteres. Por isso os quatro casos de qualidade de Office e Dev ficam sem nota, e o requisito Q-02 está atendido em parte ([MATRIZ](../MATRIZ-REQUISITOS.md)).
 
@@ -63,7 +63,7 @@ A estrutura de avaliação existe e é testada: datasets versionados, rubrica de
 
 ## Consequências
 
-- Enquanto a implementação não existir, o Q-02 continua **atendido em parte**, e nada é marcado como concluído.
+- **Atualização de 16/12/2026:** o item 6 foi feito antes dos simuladores. O dataset v3 e as regras pontuam a resposta real do adapter atual, com nota baixa (Office 0 de 24, Dev 2 de 20), e os testes provam que as regras reprovam a frase fixa. Com isso, o candidato considerou o Q-02 **atendido, com nota baixa**: os evals existem e medem; o que falta é o simulador ([EVALS](../EVALS.md)). Os critérios ficam como estão quando os simuladores forem feitos.
 - A implementação entra pelos mesmos três repositórios, na ordem: especificação, simuladores, avaliadores e testes, tela e exemplos, documentação e capturas.
 - Os exemplos curtos e longos das telas ganham conteúdo natural, dentro das faixas de tamanho que preservam o roteiro: Office curto até 999 caracteres, Office longo de 2.001 a 3.000, Dev curto até 1.000 e Dev longo de 1.001 a 2.000.
 

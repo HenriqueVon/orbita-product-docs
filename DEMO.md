@@ -189,7 +189,7 @@ Também feitos pela IA, em clones novos da `develop`, depois das correções da 
 - **Modelos simulados:** nenhum provider real é chamado, e os custos são centavos fictícios.
 - **Máscara de CPF e e-mail** (S5): fora do passo a passo, mas com captura própria (a última da tabela). Para vê-la, enviar no Office um texto com um CPF e um e-mail sintéticos (por exemplo `000.000.000-00` e um endereço `@example.com`): o resultado diz quantos foram mascarados antes do modelo. Ela não é anonimização, e os limites estão no ADR 0010 do Gateway.
 - **CLI do Dev** (S7): fora do escopo, por decisão registrada no [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md). O Dev funciona só pela tela web.
-- **Qualidade das respostas:** o eval de roteamento roda; no de qualidade só os casos de privacidade recebem nota, porque o adapter simulado responde com uma frase fixa.
+- **Qualidade das respostas:** os evals pontuam Office e Dev sobre a resposta real do adapter, e a nota é baixa, porque o adapter simulado responde com uma frase fixa. A tela mostra essa frase, com o selo "Simulado".
 - **Largura de celular:** conferida na Auditoria e no resultado do Office (em 375 px). As demais telas não foram conferidas nessa largura.
 
 Não relatar como concluída nenhuma evidência ainda não produzida.

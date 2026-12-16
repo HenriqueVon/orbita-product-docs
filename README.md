@@ -49,7 +49,7 @@ A solução construída, em três repositórios:
 **Limitações conhecidas** (a lista completa, com a fonte de cada uma, está no [SDD](SDD.md#10-limitações-e-fora-do-escopo)):
 
 - Os modelos são **simulados**: nenhum provider real é chamado, e os custos são centavos fictícios.
-- A **qualidade semântica** das respostas não tem nota: a resposta simulada é uma frase fixa. O requisito de evals de qualidade está atendido em parte.
+- A **qualidade das respostas** é medida por regras sobre a resposta real do adapter, e a nota é baixa (Office 0 de 24, Dev 2 de 20), porque o simulador responde com uma frase fixa. O requisito de evals de qualidade está atendido; a evolução do simulador está decidida no [ADR-0004](decisoes/ADR-0004-simuladores-deterministicos-com-avaliacao-de-qualidade.md).
 - A **CLI do Dev** ficou fora do escopo; o Dev funciona só pela tela web.
 - A máscara de CPF e e-mail **não é anonimização**: nomes, telefones e e-mail por extenso passam.
 - O limite de cada equipe vem do seed; a **administração do orçamento** é evolução do roadmap, assim como login social, MFA e provider real.
