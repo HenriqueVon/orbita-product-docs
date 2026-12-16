@@ -144,7 +144,7 @@ Capturas de tela em 1280×800, geradas com um Chrome automatizado (Playwright) s
 | 6. Auditoria do Beta, vazia | ![Auditoria vazia do outro tenant](docs/demo/06-auditoria-isolamento-beta.png) |
 | 7. Auditoria do administrador do Alfa | ![Auditoria do administrador do Alfa](docs/demo/05-auditoria-admin-alfa.png) |
 
-**Evidências automatizadas** (última execução, em 14/12/2026):
+**Evidências automatizadas: registro histórico, por fatia** (14 e 15/12/2026). A última execução registrada de cada suíte está na linha Q-01 da [matriz](MATRIZ-REQUISITOS.md); os números abaixo são de execuções anteriores e não devem ser lidos como atuais.
 
 - Gateway, `npm run test:integration`, com PostgreSQL real no banco `_test`: 7 arquivos e 106 testes passaram. Entre eles, `team-budget.concurrency.integration.spec.ts` prova que pedidos simultâneos nunca passam do limite, e `g1-gate.integration.spec.ts` percorre o fluxo inteiro com os dois tenants.
 - Gateway, `npm run test:run`: 28 arquivos e 205 testes, com os 29 dos evals (a branch dos evals; sem eles, 24 arquivos e 176 testes).

@@ -15,9 +15,9 @@
    - login por senha com Argon2id, com a mesma resposta para e-mail inexistente e senha errada e uma verificação falsa para igualar o tempo de resposta;
    - refresh token `<sessionId>.<secret>`, guardando apenas o hash do segredo, com rotação a cada refresh e detecção de reuso (um token já substituído encerra a sessão);
    - logout e logout-all, que encerram a sessão inteira do token recebido;
-   - JWT de acesso HS256 com `sub` e `session_id`, e um middleware que confere assinatura, expiração, sessão ativa e usuário ativo a cada pedido, de modo que o logout valha na hora;
+   - JWT de acesso HS256 com `sub` e `session_id`, e um middleware que confere assinatura, expiração, sessão ativa e usuário ativo a cada pedido, de modo que o logout valha na hora; *(como implementado: o middleware confere que a sessão está ativa e que o usuário existe; não há campo de usuário ativo ou bloqueado)*
    - rate limit do login, com `429` e `Retry-After`;
-   - eventos de autenticação na trilha de auditoria.
+   - eventos de autenticação na trilha de auditoria. *(Como implementado: os eventos de login, logout, reuso de refresh e limite de tentativas vão para o log JSON do Gateway; a trilha de auditoria, a tabela `audit_logs`, registra só os pedidos de IA.)*
 6. Os tempos de vida dos tokens são variáveis de ambiente.
 7. O `GET /auth/me` devolve também o nome do usuário.
 8. A API key do template identifica o BFF perante o Gateway. Ela não identifica o tenant.
@@ -35,4 +35,4 @@
 - A validação da sessão a cada pedido custa uma consulta ao banco, e em troca o logout e a revogação valem imediatamente.
 - O custo de implementação é a maior parte de um dia. Se o tempo apertar, o rate limit do login e o logout-all são os primeiros a cortar. O logout-all é usado pelo BFF e pela interface; cortá-lo exige ajustar os dois.
 - Sinais para extrair a identidade como serviço próprio: um segundo consumidor da identidade, SSO corporativo exigido por cliente ou necessidade de disponibilidade independente.
-- A cardinalidade de um usuário por tenant continua sendo uma simplificação do MVA.
+- Cada usuário pertencer a um único tenant continua sendo uma simplificação do MVA. Um tenant pode ter vários usuários, e um usuário pode estar em várias equipes do seu tenant.
