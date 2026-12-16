@@ -2,7 +2,7 @@
 
 **Os dois fluxos estão implementados na tela web** (S6), sobre o mesmo Gateway e a mesma identidade. O usuário escolhe a equipe (entre as suas), o tipo de tarefa e o texto; o resultado mostra o modelo, o motivo da escolha, o custo simulado, o saldo da equipe e quantos CPFs e e-mails foram mascarados. A CLI do Dev ficou fora do escopo: o desenho está mais abaixo, sem implementação.
 
-**Os resultados são simulados.** Os dois modelos são adapters determinísticos: a resposta é uma frase fixa que não depende do texto enviado, e a tela a marca com o selo "Simulado". Ela não é um resumo nem uma revisão de código produzidos por um modelo de verdade. O que o protótipo prova é o fluxo pelo Gateway (identidade, autorização, roteamento, orçamento, máscara e auditoria), e não a qualidade de um modelo.
+**Os resultados são simulados.** O Office extrai frases do texto já mascarado. Também monta um rascunho, pede esclarecimentos em pedidos vagos e classifica a intenção por indicadores em português. O Dev aponta linha, impacto e correção em três padrões de JavaScript e TypeScript. O código enviado nunca é executado. Os dois modelos usam as mesmas regras, com mais espaço para frases e explicações no Pro. Veja os [limites](decisoes/ADR-0004-simuladores-deterministicos-com-avaliacao-de-qualidade.md) e as [capturas](EVIDENCIAS.md).
 
 Nos diagramas, as caixas tracejadas são passos que a tela não tem: desenho para uma evolução, e não implementação.
 
@@ -20,7 +20,7 @@ flowchart TD
   E --> F[Roteia por tipo e tamanho<br/>e estima o custo]
   F --> G[Reserva o custo no orçamento da equipe<br/>ou recusa: sem saldo ou sem orçamento]
   G --> H[Mascara CPF e e-mail<br/>e chama o modelo simulado]
-  H --> I[Tela mostra o resultado simulado, o modelo,<br/>o motivo, o custo, o saldo e as máscaras]
+  H --> I[Tela mostra o resumo extraído, o modelo,<br/>o motivo, o custo, o saldo e as máscaras]
   I --> J[Usuário copia o resultado ou faz outro pedido]
 
   classDef futuro stroke-dasharray: 5 5
@@ -40,7 +40,7 @@ flowchart TD
   E --> F[Roteia por tamanho do trecho<br/>e estima o custo]
   F --> G[Reserva o custo no orçamento da equipe<br/>ou recusa: sem saldo ou sem orçamento]
   G --> H[Mascara CPF e e-mail<br/>e chama o modelo simulado]
-  H --> I[Tela mostra o resultado simulado, o modelo,<br/>o motivo, o custo, o saldo e as máscaras]
+  H --> I[Tela mostra achados ou limites da revisão, o modelo,<br/>o motivo, o custo, o saldo e as máscaras]
   I --> J[Desenvolvedor copia o resultado ou faz outro pedido]
 
   classDef futuro stroke-dasharray: 5 5

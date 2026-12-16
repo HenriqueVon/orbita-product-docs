@@ -41,7 +41,8 @@ Regras do enunciado: prazo de uma semana, apresentação de 20 minutos, linguage
 - O período mensal usa UTC.
 - A auditoria guarda tenant, equipe, usuário, instante UTC, modelo, custo e resultado/status, sem prompt nem resposta. A consulta é limitada ao tenant e a usuários com `role` `TENANT_ADMIN`; `MEMBER` não a lê.
 - A máscara de CPF/e-mail foi incluída: o Gateway troca os valores por `[CPF]` e `[EMAIL]` antes do adapter, e a prova observa o payload entregue ao adapter, com dados sintéticos. O roteamento e o custo continuam sobre o texto original. Não é anonimização: e-mail por extenso, CPF separado por espaços, nomes, telefones, RG e endereços passam.
-- Os evals têm duas camadas, sobre adapters simulados. O roteamento tem 12 casos sintéticos com o modelo adequado rotulado, e foi executado: 9 concordam com o rótulo. A qualidade das respostas tem quatro casos sintéticos (dois Office e dois Dev) e uma rubrica para correção, utilidade e invenção de fatos; nenhum recebeu nota, porque o adapter simulado responde com uma frase fixa. Os dois casos de privacidade (PRIV-01 e PRIV-02) conferem, sem pessoa, que nenhum valor sintético chega ao adapter, e passam. Resultados simulados são identificados como tais. Veja o [EVALS](EVALS.md).
+- O Office resume por extração, prepara rascunhos e classifica por indicadores. O Dev analisa três padrões de JavaScript e TypeScript sem executar o trecho. O Lite e o Pro usam os mesmos padrões. O Pro apresenta mais detalhes. Ver [ADR-0004](decisoes/ADR-0004-simuladores-deterministicos-com-avaliacao-de-qualidade.md).
+- Os [evals](EVALS.md) medem quatro dimensões separadas. A execução com dataset v3 e regras 3.1 registrou roteamento 9/12, Office 22/24, Dev 20/20 e privacidade 4/4. Os casos de privacidade verificam a entrada mascarada e a resposta.
 
 ## 4. Proposta de escopo MVA
 
@@ -90,22 +91,22 @@ A auditoria é uma linha por pedido, os recusados inclusive. O pedido que chega 
 2. ~~Quais roles/permissões serão mapeados para a consulta administrativa da auditoria?~~ Resolvida no [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md): campo `role` com `MEMBER` e `TENANT_ADMIN`.
 3. ~~A máscara CPF/e-mail será implementada dentro do prazo, sem comprometer Gateway, arquitetura e protótipos?~~ Respondida: implementada na S5, depois de fechados o G1 e o G2.
 4. A CLI do Dev ficou fora do escopo ([ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)), então a questão de onde ela viveria deixou de se aplicar. O limiar de complexidade do roteamento foi resolvido na S2: a complexidade é a base do tipo de tarefa (`classify` 1, `summarize` 1, `draft` 2, `review-code` 2) mais 1 a cada 1.000 caracteres da entrada, no máximo 3; a partir de 3 (variável `ROUTING_COMPLEXITY_THRESHOLD`) o pedido vai para o modelo avançado.
-5. ~~Qual é o prazo disponível?~~ Resolvida: o candidato dispôs de cinco dias, contra uma semana no enunciado oficial. O [plano](PLANO-4-DIAS.md) foi desenhado para quatro dias.
+5. ~~Qual é o prazo disponível?~~ Resolvida: o candidato dispôs de cinco dias, contra uma semana no enunciado oficial.
 
 ## 8. Critério de validação da especificação
 
-As decisões de escopo e política acima foram aprovadas pelo candidato. Os valores de fixtures viraram contratos concretos nas fatias já entregues do [plano](PLANO-4-DIAS.md). O modelo de identidade foi revisado no [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md). Alterações posteriores à especificação devem ser registradas com motivo e impacto. Ver [ADR-0001](decisoes/ADR-0001-politicas-do-mva.md).
+As decisões de escopo e política acima foram aprovadas pelo candidato. A [instalação](INSTALACAO.md#usuários-e-orçamentos-da-demonstração) detalha os usuários, as equipes e os orçamentos usados nos testes manuais. O modelo de identidade foi revisado no [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md). Alterações posteriores à especificação devem ser registradas com motivo e impacto. Ver [ADR-0001](decisoes/ADR-0001-politicas-do-mva.md).
 
 ## 9. Escolhas e simplificações em relação ao enunciado
 
 | Tema | Enunciado | Decidido aqui | Registro |
 |---|---|---|---|
-| Prazo | Uma semana | Cinco dias de prazo efetivo; o plano foi desenhado para quatro | [PLANO-4-DIAS](PLANO-4-DIAS.md) |
+| Prazo | Uma semana | Cinco dias de prazo efetivo | Seção 7 |
 | Tenancy | Dois tenants com dados isolados; não define quantos tenants por usuário | Cada usuário pertence a um único tenant, que pode ter vários usuários; o usuário pode estar em várias equipes do seu tenant | [ADR-0001](decisoes/ADR-0001-politicas-do-mva.md), [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md) |
 | Autenticação | Não especificada | Dentro do Gateway, por senha e sessão; sem login social nem MFA | [ADR-0002](decisoes/ADR-0002-autenticacao-no-gateway.md) |
 | Roteamento | Regra simples, como custo contra complexidade | Por pedido, pelo tipo de tarefa e o tamanho da entrada | [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
 | Modelos | Podem ser simulados | Dois adapters simulados determinísticos; nenhum provider real | Seção 4 |
-| Evals | Um conjunto pequeno de casos que avalie a qualidade das respostas | Sobre adapters simulados. Qualidade: rubrica com 6 casos; os 2 de privacidade recebem nota, e os 4 de Office e Dev ficam sem nota semântica, porque a resposta simulada é uma frase fixa (atendido em parte). Por decisão do projeto, um segundo conjunto, de roteamento, com 12 casos executados | [EVALS](EVALS.md) |
+| Evals | Um conjunto pequeno de casos que avalie a qualidade das respostas | Oito respostas dos adapters avaliadas por regras, mais dois casos de privacidade e doze decisões de roteamento. O julgamento humano de legibilidade continua aberto. | [EVALS](EVALS.md) |
 | Dev | Interface simples ou linha de comando | Tela web; a CLI ficou fora do escopo | [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) |
 | Máscara de CPF e e-mail | Desejável | Incluída na S5, com os limites da detecção documentados | Seção 3 |
 
@@ -117,8 +118,8 @@ Esta seção lista o que a solução não faz ou não prova hoje, com a fonte de
 
 | Tema | O que não existe | Por quê / onde está o plano |
 |---|---|---|
-| Provider real | Nenhum modelo real é chamado; os custos são centavos fictícios | O enunciado permite modelos simulados, e o projeto optou por eles: a demonstração fica repetível, sem custo e sem enviar dados a terceiros. Fonte: [DEMO](DEMO.md) |
-| Qualidade semântica das respostas | Só os dois casos de privacidade recebem nota; os quatro de Office e Dev não têm nota semântica | O adapter simulado responde com uma frase fixa, que não depende do pedido. Fonte: [EVALS](EVALS.md) |
+| Provider real | Nenhum modelo real é chamado; os custos são centavos fictícios | O enunciado permite modelos simulados, e o projeto optou por eles: a demonstração fica repetível, sem custo e sem enviar dados a terceiros. [Decisão sobre os simuladores](decisoes/ADR-0004-simuladores-deterministicos-com-avaliacao-de-qualidade.md) |
+| Qualidade das respostas | Avaliação por regras em exemplos sintéticos | Os resumos podem omitir detalhes. A revisão Dev cobre três padrões. Os evals não medem a qualidade de um modelo comercial nem substituem avaliação humana. |
 | CLI do Dev | Não implementada; o Dev funciona só pela tela web | Fora do escopo por decisão registrada: uma CLI seria um segundo chamador do Gateway, que tem uma API key única guardada só no BFF. Evolução possível no roadmap, meses 4 a 6, com as chaves por chamador. Fonte: [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) e [ROADMAP](ROADMAP.md) |
 | Administração do orçamento | O limite por equipe vem do seed; não há API nem tela para alterá-lo | Roadmap, meses 2 a 3. Fonte: [ROADMAP](ROADMAP.md) |
 | Login social e MFA | Só e-mail e senha | Roadmap, meses 7 a 9. Fonte: [ROADMAP](ROADMAP.md) |
@@ -135,7 +136,7 @@ Esta seção lista o que a solução não faz ou não prova hoje, com a fonte de
 
 ### O que a demonstração não prova
 
-- **Largura de celular:** conferida na Auditoria e no resultado do Office. As demais telas não foram conferidas nessa largura. Fonte: [DEMO](DEMO.md).
+- **Largura de celular.** A [verificação em 375 px](EVIDENCIAS.md#evidências) cobriu os resultados do Office e do Dev. A cobertura das demais telas é parcial.
 - **Navegadores:** o e2e completo roda no Chrome. No CI do web, o job `e2e-firefox` roda só as specs de sessão e de segurança no Firefox (`E2E_FIREFOX=1`) e passou nas execuções de 16/12/2026; localmente o Firefox é opcional e não foi rodado. O WebKit não é coberto, porque o Safari não guarda cookie `Secure` em `http://localhost`.
-- **Repetição:** a demonstração não se repete no mesmo banco, porque o orçamento consumido e a auditoria não se desfazem. Para repetir, criar um banco novo. Fonte: [DEMO](DEMO.md).
-- **Prazo:** cinco dias de prazo efetivo, contra uma semana no enunciado; o plano foi desenhado para quatro. Fonte: SDD §7 e §9.
+- **Repetição.** O consumo e a auditoria persistem. Para [reproduzir os mesmos saldos e lançamentos](EVIDENCIAS.md#como-reproduzir-os-cenários), use um banco novo.
+- **Prazo:** cinco dias de prazo efetivo, contra uma semana no enunciado. Fonte: SDD §7 e §9.
