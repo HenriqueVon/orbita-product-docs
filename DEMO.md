@@ -4,7 +4,7 @@
 
 ## Preparação
 
-Requisitos: Node, Docker e o Chrome. Nada depende de serviço pago nem de internet ao vivo: os dois modelos são simulados.
+Requisitos: Node.js 24 e npm, Docker com o Compose (o banco é o PostgreSQL 17 do `docker-compose.yml`) e o Chrome. Nada depende de serviço pago nem de internet ao vivo: os dois modelos são simulados. Os README dos dois repositórios de código trazem os mesmos passos com mais detalhe.
 
 ### 1. Gateway (`orbita-gateway-api`)
 
@@ -13,11 +13,11 @@ npm ci
 cp .env.example .env
 ```
 
-No `.env`, defina `API_KEY`, `JWT_SECRET` (32 caracteres ou mais) e `SEED_PASSWORD` (12 caracteres ou mais; é a senha dos quatro usuários da demonstração). Se a porta 3000 ou a 5432 estiverem ocupadas, defina `PORT` e `DB_PORT` com portas livres.
+No `.env`, defina `API_KEY` (16 caracteres ou mais), `JWT_SECRET` (32 caracteres ou mais) e `SEED_PASSWORD` (12 caracteres ou mais; é a senha dos quatro usuários da demonstração). Se a porta 3000 ou a 5432 estiverem ocupadas, defina `PORT` e `DB_PORT` com portas livres; ao mudar `DB_PORT`, use a mesma porta nas **três** URLs do banco (`DATABASE_URL`, `SHADOW_DATABASE_URL` e `TEST_DATABASE_URL`).
 
 ```bash
 npm run prisma:generate
-docker compose up -d
+docker compose up -d --wait
 npx prisma migrate deploy
 npm run seed
 npm run dev
@@ -32,7 +32,7 @@ npm ci
 cp .dev.vars.example .dev.vars
 ```
 
-No `.dev.vars`, defina `API_URL=http://127.0.0.1:<PORT>/v1/api` e a mesma `API_KEY` do `.env` do Gateway. Use `127.0.0.1`, e não `localhost`. A seção "Contra o Gateway local" do `docs/DEVELOPMENT.md` do `orbita-assistant-web` explica o porquê. Depois, em dois terminais:
+No `.dev.vars` (nunca o versione), defina `API_URL=http://127.0.0.1:<PORT>/v1/api`, com a `PORT` do Gateway, e a mesma `API_KEY` do `.env` do Gateway. Use `127.0.0.1`, e não `localhost`. A seção "Contra o Gateway local" do `docs/DEVELOPMENT.md` do `orbita-assistant-web` explica o porquê. Depois, em dois terminais:
 
 ```bash
 npm run dev:functions
@@ -67,7 +67,7 @@ Os valores são simulados: `orbita-lite` custa 2 centavos mais 1 por 1.000 carac
 
 ```bash
 docker compose down -v
-docker compose up -d
+docker compose up -d --wait
 npx prisma migrate deploy
 npm run seed
 ```
