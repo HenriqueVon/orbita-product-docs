@@ -20,6 +20,7 @@ Este índice separa acordos explícitos de propostas ainda sujeitas a validaçã
 - Office para resumo e Dev para revisão de código, ambos na tela web.
 - Política de orçamento fail-closed na ausência de configuração.
 - Política de reserva do orçamento por UPDATE condicional e timeout do adapter simulado.
+- Evolução dos simuladores para respostas determinísticas que dependem do conteúdo, com evals de qualidade das respostas ([ADR-0004](ADR-0004-simuladores-deterministicos-com-avaliacao-de-qualidade.md)); aprovada e ainda não implementada.
 
 ## Propostas a validar
 
@@ -30,5 +31,6 @@ Este índice separa acordos explícitos de propostas ainda sujeitas a validaçã
 - [ADR-0001 — Políticas funcionais do MVA](ADR-0001-politicas-do-mva.md) (itens 1 e 2 revisados pelo ADR-0002, item 3 pelo ADR-0003)
 - [ADR-0002 — Autenticação dentro do Gateway](ADR-0002-autenticacao-no-gateway.md)
 - [ADR-0003 — Roteamento por pedido e Dev com tela web e CLI](ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) (decisão vigente: Dev só pela tela web; a CLI ficou fora do escopo)
+- [ADR-0004 — Simuladores determinísticos com avaliação de qualidade das respostas](ADR-0004-simuladores-deterministicos-com-avaliacao-de-qualidade.md) (aprovado; implementação pendente)
 
 Ao validar cada proposta, criar ADR numerado com contexto, decisão, consequências e estado. Enquanto isso, a SDD marca explicitamente suas hipóteses.
