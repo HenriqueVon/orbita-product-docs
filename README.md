@@ -20,7 +20,7 @@ A solução construída, em três repositórios:
 
 ## Entregáveis do desafio
 
-Para executar o projeto, comece pela [instalação local](INSTALACAO.md). Para conhecer os dois fluxos sem instalar, abra as [capturas da demonstração](EVIDENCIAS.md).
+Para executar o projeto, use o [Docker Compose integrado](INSTALACAO.md#instalação-integrada-com-docker-compose) ou a [instalação manual](INSTALACAO.md#instalação-manual). Para conhecer os dois fluxos sem instalar, abra as [capturas da demonstração](EVIDENCIAS.md).
 
 | Item | Entregável | Onde encontrar |
 |---|---|---|

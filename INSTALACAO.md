@@ -1,10 +1,10 @@
 # Instalação e testes da Órbita
 
-Os dois projetos rodam em terminais separados. Para avaliar o produto, use o Gateway local com a web. Os dois modelos são simulados. Não há cadastro em provedor de IA ou serviço pago. A primeira instalação requer acesso ao GitHub, ao registro npm e à imagem do PostgreSQL.
+Escolha a instalação integrada com Docker Compose ou a instalação manual em terminais separados. Os dois modelos são simulados. Não há cadastro em provedor de IA ou serviço pago. A primeira instalação requer acesso ao GitHub, ao registro npm e à imagem do PostgreSQL.
 
 ## Pré-requisitos e código
 
-Use Node.js 24, npm, Docker com Compose e Chrome. Abra um terminal em uma pasta de trabalho. Com acesso aos repositórios, execute os comandos abaixo. Se já recebeu as pastas, pule os clones.
+Use Docker com o plugin Compose v2 e um navegador. No Docker Desktop para Windows, use o modo de containers Linux. A instalação manual também usa Node.js 24 e npm. Abra um terminal em uma pasta de trabalho. Com acesso aos repositórios, execute os comandos abaixo. Se já recebeu as pastas, pule os clones.
 
 ```bash
 git clone https://github.com/HenriqueVon/orbita-gateway-api.git
@@ -12,9 +12,27 @@ git clone https://github.com/HenriqueVon/orbita-assistant-web.git
 git clone https://github.com/HenriqueVon/orbita-product-docs.git
 ```
 
-Use a mesma versão de entrega nos três projetos. Cada bloco começa no diretório indicado. No PowerShell, o equivalente de `cp` é `Copy-Item`. Só copie os exemplos de configuração se os arquivos locais ainda não existirem. Não versione credenciais. Gere valores aleatórios distintos para os três campos obrigatórios, por exemplo com `node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"` a cada vez.
+Use a mesma versão de entrega nos três projetos e mantenha as pastas lado a lado.
 
-## Configuração
+## Instalação integrada com Docker Compose
+
+Na pasta `orbita-product-docs`, execute:
+
+```bash
+docker compose up --build -d --wait
+```
+
+O Compose inicia o PostgreSQL, executa as migrações e cria as contas de demonstração. Em seguida, sobe o Gateway e a web com o BFF do Wrangler. A primeira execução baixa as imagens e instala as dependências dentro dos containers.
+
+Abra [http://localhost:8788](http://localhost:8788) e entre como `admin.alfa@example.com` com a senha `orbita-demo-local`. A mesma senha atende às quatro [contas locais](#usuários-e-orçamentos-da-demonstração). Use `localhost` para a sessão no navegador. O banco e a API ficam na rede privada do Compose. Os valores de configuração do Compose servem ao ambiente local com dados sintéticos.
+
+Se a porta 8788 estiver ocupada, defina `ORBITA_WEB_PORT` com uma porta livre antes de iniciar e ajuste a URL no navegador. Use `docker compose ps -a` para ver os serviços e `docker compose logs setup api web` para diagnosticar a inicialização. É esperado que `setup` termine com código 0. Para encerrar, use `docker compose down`. O volume preserva os dados para a próxima execução.
+
+Para repetir os [cenários de evidência](EVIDENCIAS.md#como-reproduzir-os-cenários) com um banco novo, use um nome de projeto inédito. Por exemplo, execute `docker compose -p orbita-evidencias up --build -d --wait` e use o mesmo `-p orbita-evidencias` ao encerrar. Se mantiver as duas instâncias ligadas, use portas diferentes para a web.
+
+## Instalação manual
+
+Cada bloco começa no diretório indicado. No PowerShell, o equivalente de `cp` é `Copy-Item`. Só copie os exemplos de configuração se os arquivos locais ainda não existirem. Não versione credenciais. Gere valores aleatórios distintos para os três campos obrigatórios, por exemplo com `node -e "console.log(require('node:crypto').randomBytes(24).toString('hex'))"` a cada vez.
 
 ### 1. Gateway (`orbita-gateway-api`)
 
@@ -53,7 +71,7 @@ Abra `http://localhost:5173`. As portas usadas são 3000 (ou a de `PORT`), 8788 
 
 ### Usuários e orçamentos da demonstração
 
-Todos entram com a senha definida em `SEED_PASSWORD`.
+No Compose integrado, use a senha local indicada acima. Na instalação manual, use a senha definida em `SEED_PASSWORD`.
 
 | Usuário | Papel | Tenant | Equipes |
 |---|---|---|---|
@@ -75,8 +93,8 @@ Os valores são simulados: `orbita-lite` custa 2 centavos mais 1 por 1.000 carac
 
 Para reproduzir os saldos e as nove linhas de auditoria das capturas, siga diretamente os [cenários de verificação](EVIDENCIAS.md#como-reproduzir-os-cenários) em um banco novo. Os dois pedidos abaixo são uma alternativa rápida e já consomem orçamento.
 
-1. Confirme que `http://localhost:3000/health` responde. Ajuste a porta se necessário. Com `DOCS_ENABLED=true`, abra `http://localhost:3000/docs` para consultar o Swagger.
-2. Entre como `admin.alfa@example.com` com a senha configurada no Gateway. Em Office, equipe Atendimento, selecione o resumo e envie o exemplo curto. O resultado Lite deve destacar a abertura do balcão e custar R$ 0,03 simulados.
+1. No Compose integrado, confirme que `api` e `web` aparecem como saudáveis em `docker compose ps`. Na instalação manual, confirme que `http://localhost:3000/health` responde. Ajuste a porta se necessário. Com `DOCS_ENABLED=true`, abra `http://localhost:3000/docs` para consultar o Swagger.
+2. Entre como `admin.alfa@example.com` com a senha da instalação que você escolheu. Em Office, equipe Atendimento, selecione o resumo e envie o exemplo curto. O resultado Lite deve destacar a abertura do balcão e custar R$ 0,03 simulados.
 3. Em Dev, selecione Engenharia e envie o exemplo longo. O Pro aponta a condição de parada do laço e o risco da divisão pelo tamanho de uma coleção vazia. A cobrança simulada é de R$ 0,20.
 4. Confira os dois lançamentos em Auditoria.
 
