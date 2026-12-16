@@ -1,6 +1,6 @@
 # Preparação e roteiro da demonstração
 
-**Roteiro de 20 minutos.** Os comandos e as capturas abaixo foram gerados em 14/12/2026, seguindo exatamente este passo a passo sobre um banco recém-criado. Todos os dados são sintéticos.
+**Roteiro de 20 minutos.** O roteiro foi escrito em 14/12/2026, e as capturas abaixo foram refeitas em 16/12/2026, com as correções da revisão independente, seguindo exatamente este passo a passo sobre um banco recém-criado. Todos os dados são sintéticos.
 
 ## Preparação
 
@@ -132,7 +132,7 @@ Esperado: uma linha `evals_done` com `routingAgreed` 9 de `routingTotal` 12 e `q
 
 ## Evidências
 
-Capturas de tela em 1280×800, geradas com um Chrome automatizado (Playwright) seguindo o passo a passo acima, com o navegador em inglês para provar que a interface abre em português.
+Capturas de tela de 16/12/2026, todas em 1280×1220, geradas com um Chrome automatizado (Playwright) seguindo o passo a passo acima sobre um banco limpo, com o navegador em inglês para provar que a interface abre em português. A altura de 1220 px cabe a tela inteira sem rolagem, então todas têm a mesma resolução. Antes de cada captura, o script conferiu os valores esperados do passo (modelo, motivo, custo, orçamento, mensagem e linhas da auditoria), e todos bateram. As imagens são o que a aplicação mostrou, sem edição. A captura da máscara foi tirada depois das sete oficiais, no mesmo banco, para não mudar os valores do roteiro.
 
 | Passo | Captura |
 |---|---|
@@ -143,6 +143,7 @@ Capturas de tela em 1280×800, geradas com um Chrome automatizado (Playwright) s
 | 5. Membro sem acesso à Auditoria | ![Auditoria restrita ao membro](docs/demo/07-auditoria-membro-restrito.png) |
 | 6. Auditoria do Beta, vazia | ![Auditoria vazia do outro tenant](docs/demo/06-auditoria-isolamento-beta.png) |
 | 7. Auditoria do administrador do Alfa | ![Auditoria do administrador do Alfa](docs/demo/05-auditoria-admin-alfa.png) |
+| Extra. Máscara de CPF e e-mail (S5) | ![Office com um CPF e um e-mail mascarados antes do modelo](docs/demo/08-office-mascaramento.png) |
 
 **Evidências automatizadas: registro histórico, por fatia** (14 e 15/12/2026). A última execução registrada de cada suíte está na linha Q-01 da [matriz](MATRIZ-REQUISITOS.md); os números abaixo são de execuções anteriores e não devem ser lidos como atuais.
 
@@ -167,15 +168,26 @@ Em 15/12/2026 a preparação e o passo a passo foram seguidos do zero, em clones
 | Passo a passo, 1 a 7 | Seguido com um Chrome automatizado. Os valores saíram iguais aos esperados: modelos, complexidades, motivos, custos, orçamento (R$ 0,49 de R$ 0,60), o `429`, o `404` sem resposta do modelo, a auditoria do Beta vazia e as 9 linhas da auditoria do Alfa |
 | `npm run evals` | 9 de 12 no roteamento e 2 de 6 na qualidade. A linha esperada neste documento estava desatualizada (0 de 5) e foi corrigida |
 
-**O que não foi ensaiado:**
-- **`docker compose up -d`:** já havia um PostgreSQL local em outra porta, então o banco novo foi criado nele. Este passo continua sem prova.
-- **Uma pessoa independente:** o passo a passo foi executado por script, e o tempo de uma pessoa não foi medido.
+**O que não foi ensaiado nesse dia:** o `docker compose up -d`, porque já havia um PostgreSQL local em outra porta; ele foi provado em 16/12/2026 (abaixo).
+
+### Ensaios de 16/12/2026
+
+Também feitos pela IA, em clones novos da `develop`, depois das correções da revisão independente. Nenhum dependeu de `node_modules`, `.env`, `.dev.vars` ou banco já existentes: cada um teve um PostgreSQL próprio, criado pelo `docker compose up -d --wait` do Gateway numa porta livre, e foi apagado no fim.
+
+| Ensaio | Resultado |
+|---|---|
+| Instalação limpa, seguindo só os README | `npm ci` nos dois repositórios, banco saudável, `prisma generate`, `migrate deploy`, seed, API, Functions e Vite de pé; login, um pedido no Office, um no Dev e a Auditoria com os dois pedidos. No clone, `npm run evals` (9 de 12) e `npm run test:integration` (7 arquivos e 116 testes) passaram. O ensaio achou o nome fixo do container no compose, que quebrava um segundo clone, e ele foi removido |
+| Passo a passo, 1 a 7, e as capturas | Todos os valores esperados conferidos por script, e as oito capturas tiradas |
+| Validações adicionais, num segundo banco limpo | Aviso a partir de 80% (49 de 60); bloqueio com `429 BUDGET_EXCEEDED` e o consumo parado em 49; o pedido barato seguinte aceito (52 de 60); entrada só com espaços, tabulações ou quebras de linha recusada com `400`, sem cobrança e sem linha de auditoria, e a tela pedindo texto; troca de equipe depois de uma resposta apagando o resultado e mostrando o orçamento da nova equipe; um CPF e um e-mail mascarados, sem os dados na resposta; o `TENANT_ADMIN` lendo a auditoria, sem o texto dos pedidos; o `MEMBER` recebendo `403`; o Beta sem ver as equipes nem a auditoria do Alfa, e recebendo `404` ao pedir numa equipe do Alfa; a equipe sem orçamento recebendo `403` |
+
+**O que segue sem ensaio:**
+- **Uma pessoa independente:** os passos foram executados por script, e o tempo de uma pessoa não foi medido.
 - **O roteiro falado de 20 minutos:** não foi ensaiado.
 
 ## O que esta demonstração não cobre
 
 - **Modelos simulados:** nenhum provider real é chamado, e os custos são centavos fictícios.
-- **Máscara de CPF e e-mail** (S5): implementada depois das capturas, que não a mostram. Para vê-la, enviar no Office um texto com um CPF e um e-mail sintéticos (por exemplo `000.000.000-00` e um endereço `@example.com`): o resultado diz quantos foram mascarados antes do modelo. Ela não é anonimização, e os limites estão no ADR 0010 do Gateway.
+- **Máscara de CPF e e-mail** (S5): fora do passo a passo, mas com captura própria (a última da tabela). Para vê-la, enviar no Office um texto com um CPF e um e-mail sintéticos (por exemplo `000.000.000-00` e um endereço `@example.com`): o resultado diz quantos foram mascarados antes do modelo. Ela não é anonimização, e os limites estão no ADR 0010 do Gateway.
 - **CLI do Dev** (S7): fora do escopo, por decisão registrada no [ADR-0003](decisoes/ADR-0003-roteamento-por-pedido-e-dev-com-cli.md). O Dev funciona só pela tela web.
 - **Qualidade das respostas:** o eval de roteamento roda; no de qualidade só os casos de privacidade recebem nota, porque o adapter simulado responde com uma frase fixa.
 - **Largura de celular:** conferida na Auditoria e no resultado do Office (em 375 px). As demais telas não foram conferidas nessa largura.
