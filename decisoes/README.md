@@ -10,7 +10,7 @@ Este índice separa acordos explícitos de propostas ainda sujeitas a validaçã
 - Documentação, commits e pull requests em português brasileiro e código em inglês.
 - Mudanças relevantes no backend/frontend devem atualizar este repositório no mesmo trabalho.
 - Fluxo de mudanças com branches de trabalho e PRs para `develop`/`main`; hooks locais como proteção auxiliar.
-- No MVA, tenant representa uma empresa cliente, modelada como `Tenant` no Gateway. Cada usuário pertence a um único tenant, que possui suas equipes, orçamentos e auditoria isolados. O enunciado exige dois tenants com isolamento, enquanto a cardinalidade usuário-tenant é uma simplificação adotada para a entrega.
+- No MVA, tenant representa uma empresa cliente, modelada como `Tenant` no Gateway. Cada usuário pertence a um único tenant, que pode ter vários usuários e possui suas equipes, orçamentos e auditoria isolados; um usuário pode estar em várias equipes do seu tenant. O enunciado exige dois tenants com isolamento, enquanto a cardinalidade usuário-tenant é uma simplificação adotada para a entrega.
 - Leitura da auditoria restrita a usuários com `role` `TENANT_ADMIN`, apenas do próprio tenant ([ADR-0002](ADR-0002-autenticacao-no-gateway.md)).
 - Roteamento decidido pelo servidor a cada pedido, por um indicador simples de complexidade ([ADR-0003](ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)).
 - Dev com tela web; a CLI que revisaria o `git diff` em stage ficou fora do escopo ([ADR-0003](ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)).
@@ -29,6 +29,6 @@ Este índice separa acordos explícitos de propostas ainda sujeitas a validaçã
 
 - [ADR-0001 — Políticas funcionais do MVA](ADR-0001-politicas-do-mva.md) (itens 1 e 2 revisados pelo ADR-0002, item 3 pelo ADR-0003)
 - [ADR-0002 — Autenticação dentro do Gateway](ADR-0002-autenticacao-no-gateway.md)
-- [ADR-0003 — Roteamento por pedido e Dev com tela web e CLI](ADR-0003-roteamento-por-pedido-e-dev-com-cli.md)
+- [ADR-0003 — Roteamento por pedido e Dev com tela web e CLI](ADR-0003-roteamento-por-pedido-e-dev-com-cli.md) (decisão vigente: Dev só pela tela web; a CLI ficou fora do escopo)
 
 Ao validar cada proposta, criar ADR numerado com contexto, decisão, consequências e estado. Enquanto isso, a SDD marca explicitamente suas hipóteses.

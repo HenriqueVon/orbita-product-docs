@@ -3,6 +3,7 @@
 - **Estado:** aprovado pelo candidato
 - **Data:** 13/12/2026
 - **Revisa:** o item 3 do [ADR-0001](ADR-0001-politicas-do-mva.md)
+- **Decisão vigente:** o roteamento é por pedido (itens 1 e 2), e o Órbita Dev é entregue só pela tela web; a CLI ficou fora do escopo (item 6, de 15/12/2026). O título e os itens 3 a 5 registram o plano original.
 - **Contexto:** o enunciado pede rotear cada pedido para um entre dois modelos "por uma regra simples, como custo contra complexidade", e define o Órbita Dev como um assistente "integrado ao fluxo de código". O ADR-0001 fixou o modelo por produto (Office no econômico, Dev no avançado), o que faz cada frente usar sempre o mesmo modelo, sem uma decisão por pedido, e o protótipo do Dev como uma tela em que se cola código, que não está no fluxo de código.
 
 ## Decisão
