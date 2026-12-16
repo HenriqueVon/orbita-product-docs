@@ -1,6 +1,6 @@
 # Plano de entrega em quatro dias
 
-Plano conservador com base na informação do candidato de que dispõe de quatro dias. O enunciado oficial estabelece uma semana e prioriza Gateway, arquitetura, protótipos e roadmap. Ajustar se o prazo efetivo ou o horário de entrega forem diferentes.
+Plano conservador com base na informação do candidato de que dispõe de quatro dias. O enunciado oficial estabelece uma semana e prioriza Gateway, arquitetura, protótipos e roadmap. O prazo efetivo foi de cinco dias. O plano não foi redistribuído: a coluna "Dia" das fatias mostra o desenho original de quatro.
 
 O trabalho é dividido em **fatias**, cada uma entregando algo executável de ponta a ponta, agrupadas em **três gates**. Um gate é o critério verificável para passar adiante e também um ponto de corte: se o tempo acabar em qualquer ponto, fica claro o que está entregue e provado. Nenhum gate é declarado cumprido sem evidência executada.
 
