@@ -1,6 +1,6 @@
 # Evals
 
-**Primeira execução em 14/12/2026 e segunda em 15/12/2026, com adapters simulados.** Os evals avaliam três coisas diferentes, e o resultado de cada uma é relatado à parte:
+**Execuções em 14, 15 e 16/12/2026, com adapters simulados.** A mais recente, de 16/12/2026, rodou sobre a `develop` com as correções da revisão independente e repetiu o resultado de 15/12 (relatório `evals/results/2026-12-16-evals.md` do Gateway). Os evals avaliam três coisas diferentes, e o resultado de cada uma é relatado à parte:
 
 | O que é avaliado | Casos | Situação |
 |---|---|---|
@@ -31,7 +31,7 @@ O comando não usa banco, não consome orçamento e não precisa de `.env`. Ele 
 
 ## Resultado do roteamento
 
-Dataset v1, 12 casos, limiar de complexidade 3. Os rótulos foram aprovados antes da execução.
+Dataset v1, 12 casos, limiar de complexidade 3. Os rótulos foram aprovados antes da execução. A tabela é da execução de 16/12/2026, igual à de 15/12.
 
 | Caso | Tarefa | Caracteres | Rótulo | Decisão | Resultado |
 |---|---|---|---|---|---|
@@ -77,7 +77,7 @@ Os doze casos foram escritos por nós. Sete são típicos, dois ficam nas fronte
 | PRIV-01 | privacy | avaliado: 2 de 2, nenhum dos 2 valores chegou ao adapter |
 | PRIV-02 | privacy | avaliado: 2 de 2, nenhum dos 2 valores chegou ao adapter |
 
-Execução de 15/12/2026, dataset de qualidade v2. Os quatro primeiros não têm nota semântica: o adapter simulado responde sempre com a mesma frase, e uma resposta que não depende da entrada não tem qualidade a pontuar. Os dois de privacidade passaram depois da máscara de CPF e e-mail (S5). Nenhuma nota foi inventada, e não há limiar de aprovação porque não existe dado para escolhê-lo.
+Execuções de 15/12 e 16/12/2026, dataset de qualidade v2, com o mesmo resultado. Os quatro primeiros não têm nota semântica: o adapter simulado responde sempre com a mesma frase, e uma resposta que não depende da entrada não tem qualidade a pontuar. Os dois de privacidade passaram depois da máscara de CPF e e-mail (S5). Nenhuma nota foi inventada, e não há limiar de aprovação porque não existe dado para escolhê-lo.
 
 ## Casos de qualidade e critérios
 
