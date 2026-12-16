@@ -95,7 +95,7 @@ Siga na ordem. Os valores abaixo saem de um banco limpo.
 
 **3. Dev: aviso de 80%.** Abra o Dev e escolha a equipe Engenharia, de limite R$ 0,60. Envie "Exemplo longo" duas vezes (Órbita Pro, R$ 0,20 cada) e "Exemplo curto" três vezes (Órbita Lite, complexidade 2, R$ 0,03 cada). A partir do quinto pedido o orçamento mostra R$ 0,49 de R$ 0,60, a barra fica vermelha e aparece "Atenção: esta equipe já usou 80% ou mais do orçamento mensal."
 
-**4. Dev: bloqueio.** Envie "Exemplo longo" de novo. Seriam mais R$ 0,20, o que passaria do limite. Esperado: "O orçamento mensal desta equipe acabou. O pedido não foi feito e nada foi cobrado." (HTTP 429), com o orçamento ainda em R$ 0,49.
+**4. Dev: bloqueio.** Envie "Exemplo longo" de novo. Seriam mais R$ 0,20, e a equipe tem R$ 0,11 de saldo. Esperado: "O saldo da equipe é insuficiente para este pedido. Nenhum valor foi cobrado." (HTTP 429), com o orçamento ainda em R$ 0,49. O orçamento não acabou: um pedido que caiba nos R$ 0,11, como o "Exemplo curto" (R$ 0,03), ainda é aceito. Faça esse pedido só ao final do roteiro, porque ele muda o consumo da Engenharia e acrescenta uma linha à auditoria.
 
 **5. Membro e acesso cruzado.** Saia e entre como `membro.alfa`. O menu não tem "Auditoria", e a página `/audit` mostra "Acesso restrito". Em seguida, tente um pedido em uma equipe real de outro tenant: entre como `admin.beta`, abra o console do navegador e leia o `teamId` de uma equipe do Beta:
 
