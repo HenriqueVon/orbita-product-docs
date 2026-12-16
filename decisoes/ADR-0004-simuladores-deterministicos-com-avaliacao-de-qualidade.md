@@ -1,16 +1,16 @@
 # ADR-0004 — Simuladores determinísticos com avaliação de qualidade das respostas
 
-- **Estado:** aprovado pelo candidato. **Item 6 (evals v3) implementado em 16/12/2026; itens 2 a 5 (simuladores) pendentes**, planejados como a primeira evolução depois da entrega
+- **Estado** — implementado e verificado localmente em 16/12/2026.
 - **Data:** 16/12/2026
-- **Contexto:** o enunciado permite modelos simulados e pede "um conjunto pequeno de casos que avalie a qualidade das respostas (evals)". A revisão independente de 16/12/2026 apontou que os dois adapters simulados devolvem uma frase genérica, com o modelo, o tipo de tarefa e a quantidade de caracteres. Por isso os quatro casos de qualidade de Office e Dev ficam sem nota, e o requisito Q-02 está atendido em parte ([MATRIZ](../MATRIZ-REQUISITOS.md)).
+- **Contexto:** o enunciado permite modelos simulados e pede "um conjunto pequeno de casos que avalie a qualidade das respostas (evals)". A revisão independente de 16/12/2026 apontou que os dois adapters simulados devolvem uma frase genérica, com o modelo, o tipo de tarefa e a quantidade de caracteres. Naquele momento, quatro casos de Office e Dev ainda não recebiam nota e Q-02 estava parcialmente atendido ([MATRIZ](../MATRIZ-REQUISITOS.md)).
 
-## Problema
+## Problema na decisão inicial
 
-A estrutura de avaliação existe e é testada: datasets versionados, rubrica de 0 a 2, falhas críticas, runner, relatório e `npm run evals`. O que falta é uma resposta que dependa da entrada. Uma frase fixa não tem qualidade a pontuar, então a avaliação de qualidade cobre hoje só a privacidade (o que chega ao modelo).
+Antes do dataset v3, a estrutura já tinha conjuntos versionados, rubrica de 0 a 2, falhas críticas, executor, relatório e `npm run evals`. Naquela fase só os casos de privacidade recebiam nota. A versão v3 permitiu medir a frase inicial e comparar suas respostas com as da implementação atual.
 
 ## Alternativas consideradas
 
-- **A. Manter os simuladores atuais e documentar a limitação.** Não custa nada nem arrisca a entrega, e é o estado atual. Mas o Q-02 continua parcial, e a demonstração mostra o fluxo sem mostrar um resultado útil.
+- **A. Manter os simuladores atuais e documentar a limitação.** Não custa nada nem arrisca a entrega, e era o estado inicial. Mas o Q-02 continua parcial, e a demonstração mostra o fluxo sem mostrar um resultado útil.
 - **B. Simuladores determinísticos que dependem do conteúdo.** Regras simples produzem um resultado observável: um resumo extrativo no Office e uma revisão por padrões conhecidos no Dev. Os evals passam a pontuar a resposta real do adapter. Tudo continua reproduzível e sem serviço externo.
 - **C. Integrar um provider real de IA.** Seria a avaliação mais próxima do uso real. Em troca, traz custo, chave, envio de conteúdo a terceiros, respostas não determinísticas e dependência de rede na demonstração. Também exige a política de custo incerto, que está fora do MVA ([SDD](../SDD.md)).
 
@@ -40,6 +40,12 @@ A estrutura de avaliação existe e é testada: datasets versionados, rubrica de
    - os casos PRIV-01 e PRIV-02;
    - controles negativos que provam que o avaliador reprova uma resposta errada, e um teste provando que a frase genérica antiga seria reprovada.
 
+### Complemento de aceitação para a implementação
+
+Manter congelados os dados, os rótulos e os pesos da v3. Identificar a revisão das regras separadamente no relatório. Três controles da revisão independente devem distinguir metadados de fatos, negar crédito a diagnósticos explicitamente negados e sinalizar um local novo no resumo. A verificação de privacidade examina a entrada entregue ao adapter e a resposta, sem reproduzir valores do teste no relatório. Comparar o simulador anterior e o novo sob a mesma versão das regras.
+
+A revisão Dev usa a árvore sintática do TypeScript, sem resolver imports, abrir arquivos ou executar o trecho. O controle negativo deve incluir comentários, strings e código com limites corretos. Validar ambos os modelos com entradas inéditas de mesmo comprimento. Nenhum novo custo, rota, ambiente ou serviço externo.
+
 ## Independência entre a implementação e a avaliação
 
 - O código dos simuladores não importa datasets, fixtures nem gabaritos, e não conhece os ids dos casos.
@@ -49,23 +55,24 @@ A estrutura de avaliação existe e é testada: datasets versionados, rubrica de
 
 ## Benefícios
 
-- O Q-02 pode passar a "atendido no escopo dos simuladores", com casos de Office e Dev de fato pontuados.
+- O Q-02 tem respostas de Office e Dev avaliadas no escopo dos simuladores.
 - A demonstração mostra um resultado útil, que muda com a entrada.
 - Os evals ficam reproduzíveis, sem custo e sem rede.
 - O mesmo harness serve para avaliar um provider real no futuro.
 
 ## Custos e limitações
 
-- **Esforço estimado de 5 a 7 horas,** com testes, exemplos novos, capturas e documentação. Não coube no prazo da entrega, e não valia arriscar uma versão estável no último dia.
+- A implementação usa o parser do TypeScript instalado no projeto, agora como dependência de execução. Isso aumenta o pacote do Gateway e adiciona custo ao primeiro uso do Dev.
 - **Os simuladores não reproduzem as capacidades gerais de um LLM.** Um resumo extrativo não reescreve nem interpreta, e três padrões não são um analisador estático.
 - **A avaliação é por regras, e não semântica completa.** Critérios que pedem julgamento humano ficam marcados como tal e sem nota inventada.
-- **O mesmo autor escreve o simulador e o avaliador.** A ordem dos commits (dataset antes do código) e o registro no [USO-DE-IA](../USO-DE-IA.md) mitigam isso, mas não eliminam.
+- A mesma equipe mantém os simuladores e os avaliadores. Os controles negativos e a publicação dos critérios permitem revisar o método, mas o risco de viés permanece.
 
 ## Consequências
 
-- **Atualização de 16/12/2026:** o item 6 foi feito antes dos simuladores. O dataset v3 e as regras pontuam a resposta real do adapter atual, com nota baixa (Office 0 de 24, Dev 2 de 20), e os testes provam que as regras reprovam a frase fixa. Com isso, o candidato considerou o Q-02 **atendido, com nota baixa**: os evals existem e medem; o que falta é o simulador ([EVALS](../EVALS.md)). Os critérios ficam como estão quando os simuladores forem feitos.
-- A implementação entra pelos mesmos três repositórios, na ordem: especificação, simuladores, avaliadores e testes, tela e exemplos, documentação e capturas.
-- Os exemplos curtos e longos das telas ganham conteúdo natural, dentro das faixas de tamanho que preservam o roteiro: Office curto até 999 caracteres, Office longo de 2.001 a 3.000, Dev curto até 1.000 e Dev longo de 1.001 a 2.000.
+- A primeira execução com o dataset v3 registrou Office 0/24 e Dev 2/20. A revisão mostrou que o avaliador confundia a contagem de caracteres com fatos do texto e aceitava um diagnóstico negado.
+- O candidato autorizou o Codex a concluir a implementação iniciada pelo Claude Code. A revisão 3.1 das regras foi aplicada ao simulador anterior e ao novo com o dataset v3 preservado. A comparação, as respostas e as limitações estão em [EVALS](../EVALS.md).
+- A decisão e os exemplos do dataset antecederam a implementação dos novos simuladores. A comparação usa os mesmos dados, pesos e rótulos.
+- Os exemplos curtos e longos das telas ganham conteúdo natural, dentro das faixas de tamanho que preservam os custos dos [cenários verificados](../EVIDENCIAS.md#como-reproduzir-os-cenários). No Office, o exemplo curto tem até 999 caracteres e o longo, de 2.001 a 3.000. No Dev, o curto tem até 1.000 e o longo, de 1.001 a 2.000.
 
 ## Critérios para evoluir além desta decisão
 

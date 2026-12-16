@@ -18,38 +18,30 @@ A solução construída, em três repositórios:
 - [Frontend: orbita-assistant-web](https://github.com/HenriqueVon/orbita-assistant-web)
 - Documentação: este repositório
 
-## Ordem de leitura sugerida
+## Entregáveis do desafio
 
-1. Este README e o [SDD](SDD.md): requisitos do enunciado, decisões e o que ficou de fora (a [seção 10](SDD.md#10-limitações-e-fora-do-escopo) lista as limitações).
-2. [Arquitetura](ARQUITETURA.md): o desenho das três frentes, o que é compartilhado e específico, e a evolução de 1 para 20 clientes.
-3. [Fluxos do Office e Dev](FLUXOS.md): os diagramas e as justificativas.
-4. [Demonstração](DEMO.md): como rodar tudo localmente, o roteiro de 20 minutos e as capturas.
-5. [Evals](EVALS.md): o que foi medido (roteamento e privacidade) e o que não foi (qualidade semântica).
-6. [Matriz de requisitos](MATRIZ-REQUISITOS.md): cada requisito, a verificação e a evidência.
-7. [Roadmap](ROADMAP.md) e [Decisões](decisoes/README.md): a evolução em 12 meses e os ADRs.
-8. [Registro de uso de IA](USO-DE-IA.md): o que a IA fez, o que o candidato decidiu e o que precisou ser corrigido.
+Para executar o projeto, comece pela [instalação local](INSTALACAO.md). Para conhecer os dois fluxos sem instalar, abra as [capturas da demonstração](EVIDENCIAS.md).
 
-## Documentos
+| Item | Entregável | Onde encontrar |
+|---|---|---|
+| 1 | Especificação anterior à implementação | [SDD](SDD.md) e [primeiro registro](https://github.com/HenriqueVon/orbita-product-docs/commit/08025e8) |
+| 2 | Código, testes automatizados e evals | [Gateway](https://github.com/HenriqueVon/orbita-gateway-api), [web](https://github.com/HenriqueVon/orbita-assistant-web), [resultados dos testes](EVIDENCIAS.md) e [evals](EVALS.md) |
+| 3 | Fluxos e protótipos do Office e do Dev | [Fluxos](FLUXOS.md), [cenários de verificação](EVIDENCIAS.md#como-reproduzir-os-cenários) e [capturas](EVIDENCIAS.md#evidências) |
+| 4 | Arquitetura, desenho e decisões | [Arquitetura](ARQUITETURA.md) e [ADRs](decisoes/README.md) |
+| 5 | Roadmap de 12 meses | [Roadmap](ROADMAP.md) |
+| 6 | Uso de IA e correções | [Registro de uso de IA](USO-DE-IA.md) |
+| 7 | Instruções para rodar o projeto | [Instalação e testes](INSTALACAO.md) |
 
-- [SDD](SDD.md): requisitos, escopo e desenho técnico
-- [Matriz de requisitos](MATRIZ-REQUISITOS.md): requisito, verificação e evidência
-- [Arquitetura](ARQUITETURA.md): componentes, integrações e evolução
-- [Fluxos do Office e Dev](FLUXOS.md): os fluxos dos protótipos
-- [Evals](EVALS.md): roteamento, privacidade e qualidade, com os resultados
-- [Roadmap](ROADMAP.md): evolução proposta em 12 meses
-- [Plano de quatro dias](PLANO-4-DIAS.md): histórico do plano de entrega, por fatias e gates
-- [Demonstração](DEMO.md): execução local integrada, roteiro de 20 minutos e capturas de tela
-- [Registro de uso de IA](USO-DE-IA.md): contribuições e correções verificáveis
-- [Decisões](decisoes/README.md): os ADRs
+A [matriz de requisitos](MATRIZ-REQUISITOS.md) liga cada requisito às evidências.
 
-## Estado: o que está implementado e o que ficou como evolução
+## Estado da entrega
 
-**Implementado e coberto por testes:** identidade com sessão (login, refresh rotativo, logout), isolamento por tenant, roteamento por pedido, orçamento por equipe com reserva atômica, auditoria, máscara de CPF e e-mail, as telas do Office, do Dev e da auditoria, e os evals de roteamento e de privacidade. A evidência de cada item está na [matriz](MATRIZ-REQUISITOS.md).
+**Implementado e coberto por testes:** identidade com sessão (login, refresh rotativo, logout), isolamento por tenant, roteamento por pedido, orçamento por equipe com reserva atômica, auditoria, máscara de CPF e e-mail, as telas do Office, do Dev e da auditoria, e os evals de roteamento, Office, Dev e privacidade. A evidência de cada item está na [matriz](MATRIZ-REQUISITOS.md).
 
 **Limitações conhecidas** (a lista completa, com a fonte de cada uma, está no [SDD](SDD.md#10-limitações-e-fora-do-escopo)):
 
 - Os modelos são **simulados**: nenhum provider real é chamado, e os custos são centavos fictícios.
-- A **qualidade das respostas** é medida por regras sobre a resposta real do adapter, e a nota é baixa (Office 0 de 24, Dev 2 de 20), porque o simulador responde com uma frase fixa. O requisito de evals de qualidade está atendido; a evolução do simulador está decidida no [ADR-0004](decisoes/ADR-0004-simuladores-deterministicos-com-avaliacao-de-qualidade.md).
+- A [avaliação das respostas](EVALS.md) usa regras sobre oito exemplos de conteúdo e dois de privacidade. O Office obteve 22/24 e o Dev 20/20. A avaliação não mede o desempenho de um modelo comercial.
 - A **CLI do Dev** ficou fora do escopo; o Dev funciona só pela tela web.
 - A máscara de CPF e e-mail **não é anonimização**: nomes, telefones e e-mail por extenso passam.
 - O limite de cada equipe vem do seed; a **administração do orçamento** é evolução do roadmap, assim como login social, MFA e provider real.
@@ -67,9 +59,6 @@ A documentação, as mensagens de commit e os pull requests são escritos em por
 | Decisão nova ou revisada | um ADR em [decisões](decisoes/README.md) |
 | Fluxos de Office e Dev | [Fluxos](FLUXOS.md) |
 | Roteamento e qualidade das respostas | [Evals](EVALS.md) |
-| Comandos de execução e demonstração | [Demo](DEMO.md) |
-| Prazo, ordem e cortes | [Plano de quatro dias](PLANO-4-DIAS.md) e [Roadmap](ROADMAP.md) |
-
-## Executar a solução
-
-O procedimento integrado, do banco ao navegador, com o Gateway real, está em [DEMO.md](DEMO.md#preparação), junto com o roteiro de 20 minutos. Os README dos repositórios de [backend](https://github.com/HenriqueVon/orbita-gateway-api#readme) e de [frontend](https://github.com/HenriqueVon/orbita-assistant-web#readme) trazem a configuração e os comandos de cada projeto.
+| Comandos para execução e testes | [Instalação](INSTALACAO.md) |
+| Cenários, capturas e resultados de testes | [Evidências](EVIDENCIAS.md) |
+| Prioridades e evolução do produto | [Roadmap](ROADMAP.md) |
