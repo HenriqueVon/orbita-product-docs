@@ -1,0 +1,83 @@
+name: orbita-local
+
+x-gateway-build: &gateway-build
+  context: ../orbita-gateway-api
+  dockerfile: Dockerfile.local
+
+# These values are fixtures for a local-only sandbox with synthetic data.
+x-gateway-env: &gateway-env
+  NODE_ENV: development
+  PORT: "3000"
+  DATABASE_URL: postgresql://orbita:orbita-local-db@db:5432/orbita
+  API_KEY: orbita-local-demo-api-key
+  JWT_SECRET: orbita-local-demo-jwt-secret-00000000
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: orbita
+      POSTGRES_PASSWORD: orbita-local-db
+      POSTGRES_DB: orbita
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, "-h", "127.0.0.1", "-U", orbita, "-d", orbita]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  setup:
+    build: *gateway-build
+    environment:
+      <<: *gateway-env
+      SEED_PASSWORD: orbita-demo-local
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-ec", "npm run prisma:migrate:prod && npm run seed"]
+
+  api:
+    build: *gateway-build
+    environment: *gateway-env
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, node, "-e", "fetch('http://127.0.0.1:3000/health').then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build:
+      context: ../orbita-assistant-web
+      dockerfile: Dockerfile.local
+    command:
+      - ./node_modules/.bin/wrangler
+      - pages
+      - dev
+      - dist
+      - --ip
+      - 0.0.0.0
+      - --port
+      - "8788"
+      - --binding
+      - API_URL=http://api:3000/v1/api
+      - --binding
+      - API_KEY=orbita-local-demo-api-key
+    environment:
+      WRANGLER_SEND_METRICS: "false"
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ORBITA_WEB_PORT:-8788}:8788"
+    healthcheck:
+      test: [CMD, node, "-e", "fetch('http://127.0.0.1:8788/').then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  db-data:
